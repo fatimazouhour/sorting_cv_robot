@@ -32,3 +32,6 @@ ros2/log/
 Thumbs.db
 desktop.ini
 *.zip
+
+!data/calib.json
+!models/yolo11s.pt
