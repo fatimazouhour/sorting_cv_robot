@@ -1,0 +1,4 @@
+pick_place:
+  ros__parameters:
+    target: [0.202, -0.102, 0.155]
+    drop: [0.021, -0.161, 0.134]
