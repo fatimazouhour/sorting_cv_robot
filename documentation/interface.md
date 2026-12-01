@@ -1,28 +1,28 @@
-# Interfaces : ce que chaque étape reçoit et renvoie
+# Interfaces: what each step receives and returns
 
-Repère commun : **repère du robot**, en **mètres**. Origine = centre du socle,
-x = devant, y = gauche. C'est le repère affiché par Niryo Studio, celui utilisé
-pour mesurer les ArUco (`data/marker.json`).
+Common frame: the **robot frame**, in **meters**. Origin = center of the robot base,
+x = forward, y = left. This is the frame shown by Niryo Studio, the one used to
+measure the ArUco markers (`data/marker.json`).
 
-| # | Fonction | Entrée | Sortie |
+| # | Function | Input | Output |
 |---|---|---|---|
-| 1 | `FrameReader.read()` (vision/camera.py) | — | `(frame, frame_id)` : image BGR 640×480 (ou `None`), compteur `int` |
-| 2 | `FruitDetector.detect(frame)` (vision/detector.py) | image BGR | `list[dict]` : `{"fruit": str, "conf": float, "u": float, "v": float, "box": (x1, y1, x2, y2)}` — **pixels** |
-| 3 | `pixel_to_robot(H, u, v)` (vision/calibration.py) | matrice `H` 3×3, pixel | `(x, y)` en **mètres** |
-| 4 | `correct_height(x, y, cam_pos, h)` (optionnel) | `(x, y)` m | `(x, y)` m corrigés |
-| 5 | `StabilityChecker.add(dets)` / `.stable_fruits()` (vision/stability.py) | `list[dict]` : `{"fruit", "x", "y", "conf"}` | `list[dict]` même format, **fruits validés** |
-| 6 | `choose(fruits)` (main.py) | `list[dict]` | `dict` `{"fruit", "x", "y", "conf"}` ou `None` |
-| 7 | `Robot.sort_one(fruit, x, y)` (robot/) | `str`, `float`, `float` (m) | `True` si trié, `False` en cas d'échec — **ne lève pas d'exception** |
+| 1 | `FrameReader.read()` (vision/camera.py) | — | `(frame, frame_id)`: BGR image 640×480 (or `None`), `int` counter |
+| 2 | `FruitDetector.detect(frame)` (vision/detector.py) | BGR image | `list[dict]`: `{"fruit": str, "conf": float, "u": float, "v": float, "box": (x1, y1, x2, y2)}` — **pixels** |
+| 3 | `pixel_to_robot(H, u, v)` (vision/calibration.py) | 3×3 matrix `H`, pixel | `(x, y)` in **meters** |
+| 4 | `correct_height(x, y, cam_pos, h)` (optional) | `(x, y)` m | corrected `(x, y)` m |
+| 5 | `StabilityChecker.add(dets)` / `.evaluate()` (vision/stability.py) | `list[dict]`: `{"fruit", "x", "y", "conf"}` | `(valid, blocked)`: same format, **valid fruits** / fruits too close to another one |
+| 6 | `choose(fruits)` (main.py) | `list[dict]` | `dict` `{"fruit", "x", "y", "conf"}` or `None` |
+| 7 | `Robot.sort_one(fruit, x, y)` (robot/) | `str`, `float`, `float` (m) | `True` if sorted, `False` on failure — **never raises** |
 
-## Le contrat vision -> robot (étape 7)
+## The vision -> robot contract (step 7)
 
-- `fruit` : exactement un nom de `vision/config.py: TARGET_FRUITS` (`"apple"`, `"orange"`).
-  Le robot doit avoir une boîte pour chaque nom.
-- `x`, `y` : mètres, repère robot. **Pas de z** : la hauteur de prise est le choix du robot.
-- Orientation de la pince : vers le bas, `(roll, pitch, yaw) = (0, 1.57, 0)`.
-- L'appel est **bloquant** : il rend la main quand le bras est revenu hors du champ de la caméra.
+- `fruit`: exactly one name from `vision/config.py: TARGET_FRUITS` (`"apple"`, `"orange"`).
+  The robot must have a box for each name.
+- `x`, `y`: meters, robot frame. **No z**: the grasp height is the robot's choice.
+- Gripper orientation: pointing down, `(roll, pitch, yaw) = (0, 1.57, 0)`.
+- The call is **blocking**: it returns once the arm is back out of the camera's view.
 
-## Deux implémentations côté robot
+## Two robot-side implementations
 
-- `robot/robot.py` (PyNiryo, port 40001) : testée, utilisée par `main.py --robot`.
-- `ros2/vision_sorting/` (ROS 2) : doit fournir le même `sort_one(fruit, x, y)` pour être interchangeable.
+- `robot/robot.py` (PyNiryo, port 40001): tested, used by `main.py --robot`.
+- `ros2/vision_sorting/` (ROS 2): must provide the same `sort_one(fruit, x, y)` to be interchangeable.
