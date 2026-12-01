@@ -1,0 +1,34 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pytest_cache
+*.py.swp
+.vscode/
+*.env
+
+# Modèles et données générées
+*.pt
+runs/
+captures/
+*.json
+!data/marker.json
+data/calib.json
+
+# ROS2 (build colcon)
+ros2/build/
+ros2/install/
+ros2/log/
+
+# SolidWorks / Bambu Studio
+~$*
+*.SLDBAK
+*.sldbak
+*.bak
+*.gcode
+*.gcode.3mf
+
+# Système
+Thumbs.db
+desktop.ini
+*.zip
