@@ -1,0 +1,75 @@
+\chapter{Risk Management}
+\label{ch:risks}
+
+\section{Method}
+
+The analysis follows the four steps of the course (identify, assess, treat and monitor)~\cite{moncoutie2026pm}, in
+line with the general framework of ISO~31000~\cite{iso31000}. The register was compiled retrospectively, towards the
+end of the project, so the ratings estimate how each risk stood before any response. Criticality is the product of
+likelihood and impact, each rated from 1 (low) to 3 (high). Each response is of one of four types: avoid, reduce,
+transfer or accept.
+
+\section{Risk register and matrix}
+
+The departure of one member during the semester is certain; the risk is the loss of knowledge that may follow (RK2).
+No external risk was retained. The risks are listed in \cref{tab:risk-register} and rated in
+\cref{tab:risk-matrix}.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Risk register, responses and status.}
+\label{tab:risk-register}
+\begin{tabularx}{\textwidth}{p{0.8cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.2cm}}
+  \toprule
+  \hd{ID} & \hd{Risk} & \hd{Response and action} & \hd{Status} \\
+  \midrule
+  \multicolumn{4}{l}{\hd{Organisational risks}} \\
+  RK1 & Not enough time to integrate and test
+      & \emph{Avoid, reduce:} leave defect detection out; concentrate on the necessary tests.
+      & Occurred in part: little time to test the code, but the necessary tests were done. \\
+  RK2 & Loss of knowledge when a member leaves
+      & \emph{Reduce:} document the work so that others can continue it.
+      & Open. \\
+  \midrule
+  \multicolumn{4}{l}{\hd{Technical risks}} \\
+  RK3 & No connection to the robot through Niryo Studio
+      & \emph{Reduce:} use Python, ROS and VS Code.
+      & Occurred; worked around. \\
+  RK4 & No direct connection between camera and robot
+      & \emph{Reduce:} connect both to the computer of one member.
+      & Occurred; worked around. \\
+  RK5 & Camera image quality too low
+      & \emph{Reduce:} change the camera settings.
+      & Occurred; worked around. \\
+  RK6 & High latency of the ESP32 camera
+      & \emph{Reduce:} tune for the best quality with the lowest latency.
+      & Occurred; solved. \\
+  RK7 & Loss of the robot calibration
+      & \emph{Reduce:} with ROS, place the gripper at each bin position before picking starts.
+      & Occurred; solution planned. \\
+  RK8 & Success rate not above 80\,\%
+      & \emph{Reduce:} test the system and correct the problems found.
+      & Open; see \cref{ch:results}. \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\todo{owner of each risk}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Likelihood $\times$ impact matrix (green: low; yellow: medium; red: high criticality).}
+\label{tab:risk-matrix}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{r|C{3.1cm}|C{3.1cm}|C{3.1cm}|}
+  \cline{2-4}
+  \hd{High likelihood}   & \cellcolor{riskMed}  & \cellcolor{riskHigh}RK2      & \cellcolor{riskHigh}RK1 \\
+  \cline{2-4}
+  \hd{Medium likelihood} & \cellcolor{riskLow}  & \cellcolor{riskMed}RK5, RK6  & \cellcolor{riskHigh}RK3, RK4, RK7, RK8 \\
+  \cline{2-4}
+  \hd{Low likelihood}    & \cellcolor{riskLow}  & \cellcolor{riskLow}          & \cellcolor{riskMed} \\
+  \cline{2-4}
+  \multicolumn{1}{r}{} & \multicolumn{1}{c}{\hd{Low impact}} & \multicolumn{1}{c}{\hd{Medium impact}}
+    & \multicolumn{1}{c}{\hd{High impact}} \\
+\end{tabular}
+\end{table}

@@ -1,0 +1,147 @@
+% =====================================================================
+%  Preamble: packages, colours, fonts, layout, custom environments
+% =====================================================================
+
+% ---------- Encoding, language, fonts ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{mathpazo}                 % Palatino text + math
+\usepackage[scaled=0.92]{helvet}      % Helvetica for headings
+\renewcommand{\ttdefault}{lmtt}       % clean monospaced font for code
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.1}
+
+% ---------- Page layout ----------
+\usepackage[a4paper,top=2.6cm,bottom=2.8cm,left=2.7cm,right=2.7cm,headheight=15pt]{geometry}
+
+% ---------- Colours (change these four to re-theme the whole report) ----------
+\usepackage[dvipsnames,table]{xcolor}
+\definecolor{primary}{HTML}{0B3C8C}   % strong blue (main highlight)
+\definecolor{accent}{HTML}{3D7BD6}    % lighter blue (secondary highlight)
+\definecolor{midgray}{HTML}{4B5563}   % dark grey for secondary text
+\definecolor{softgray}{HTML}{EEF2F8}
+\definecolor{warn}{HTML}{E9A23B}      % TODO notes
+\definecolor{flagred}{HTML}{C0392B}   % current-week line and final milestone
+\definecolor{riskLow}{HTML}{BFE3C9}
+\definecolor{riskMed}{HTML}{F5D98A}
+\definecolor{riskHigh}{HTML}{EDA798}
+
+% ---------- Graphics, tables, lists ----------
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,shapes.geometric}
+\usepackage{pdflscape}   % landscape pages, if needed
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt}
+\setlist[itemize]{label=\textcolor{accent}{\textbullet}}
+\usepackage{amsmath}
+\usepackage{xspace}
+\usepackage{xparse}
+
+% ---------- Captions ----------
+\usepackage[font=small,labelfont={bf,sf,color=primary},labelsep=period,margin=0.5cm]{caption}
+
+% ---------- Headings (KOMA-Script) ----------
+\setkomafont{disposition}{\sffamily\bfseries\color{black}}
+\setkomafont{chapter}{\sffamily\bfseries\color{black}\fontsize{26}{30}\selectfont}
+\setkomafont{section}{\sffamily\bfseries\color{black}\Large}
+\setkomafont{subsection}{\sffamily\bfseries\color{primary}\large}
+\setkomafont{subsubsection}{\sffamily\bfseries\color{black}\normalsize}
+\setkomafont{part}{\sffamily\bfseries\color{black}\fontsize{34}{40}\selectfont}
+\setkomafont{partnumber}{\sffamily\bfseries\color{primary}\fontsize{18}{22}\selectfont}
+\setkomafont{descriptionlabel}{\sffamily\bfseries\color{primary}}
+\setkomafont{chapterentry}{\sffamily\bfseries\color{black}}
+\setkomafont{partentry}{\sffamily\bfseries\color{primary}\large}
+\setkomafont{pageheadfoot}{\sffamily\small\color{black!80}}
+\setkomafont{pagenumber}{\sffamily\small\color{black}}
+
+\renewcommand*{\chapterformat}{\textcolor{primary}{\thechapter}\enskip}
+% chapters do not start on a new page: they follow the previous text
+\RedeclareSectionCommand[style=section,indent=0pt,
+  beforeskip=2.5\baselineskip,afterskip=1.4\baselineskip]{chapter}
+% blue rule under chapter titles
+\makeatletter
+\renewcommand{\sectionlinesformat}[4]{%
+  \@hangfrom{\hskip #2#3}{#4}%
+  \Ifstr{#1}{chapter}{\par\nobreak\vspace{0.4\baselineskip}{\color{primary}\hrule height 1pt}}{}}
+\makeatother
+\renewcommand*{\partformat}{\partname~\thepart}
+
+% text shown on the part divider page (set before each \part in main.tex)
+\newcommand{\parttext}{}
+\renewcommand*{\partheadendvskip}{%
+  \par\vspace{1.2\baselineskip}%
+  {\centering\color{primary}\rule{0.25\linewidth}{1.6pt}\par}\vspace{1.2\baselineskip}%
+  {\centering\normalfont\sffamily\normalsize\color{midgray}\parbox{0.7\linewidth}{\centering\parttext}\par}}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+% ---------- Header / footer ----------
+\usepackage[headsepline]{scrlayer-scrpage}
+\pagestyle{scrheadings}
+\automark[chapter]{chapter}
+\clearpairofpagestyles
+\ihead{\headmark}
+\ohead{\ReportShort}
+\cfoot{\pagemark}
+\cfoot*{\pagemark}
+\renewcommand*{\chapterpagestyle}{plain.scrheadings}
+\setkomafont{headsepline}{\color{primary}}
+
+% ---------- Hyperlinks and cross-references ----------
+\usepackage[colorlinks=true,linkcolor=primary,citecolor=primary,urlcolor=primary,
+            bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={\ReportTitlePlain},pdfsubject={\ReportSubtitle}}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage[numbers,sort&compress]{natbib}
+\setlength{\bibsep}{4pt}
+
+% ---------- Code listings ----------
+\usepackage{listings}
+\lstdefinestyle{code}{
+  basicstyle=\ttfamily\small, keywordstyle=\color{primary}\bfseries,
+  commentstyle=\color{midgray}\itshape, stringstyle=\color{accent!80!black},
+  numbers=left, numberstyle=\tiny\color{midgray}, numbersep=9pt,
+  backgroundcolor=\color{softgray}, frame=l, rulecolor=\color{primary},
+  framesep=8pt, xleftmargin=20pt, breaklines=true, columns=fullflexible,
+  keepspaces=true, showstringspaces=false, captionpos=b,
+  aboveskip=10pt, belowskip=6pt}
+\lstset{style=code}
+
+% ---------- Boxes ----------
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% Key takeaway / highlighted note
+\newtcolorbox{keybox}[1][Key point]{enhanced,breakable,sharp corners,boxrule=0pt,
+  colback=primary!6,colframe=primary!6,borderline west={3pt}{0pt}{primary},
+  coltitle=primary,colbacktitle=primary!6,fonttitle=\sffamily\bfseries\small,
+  title={#1},left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=10pt,after skip=10pt}
+
+% TODO notes -- visible only while \todostrue
+\iftodos
+  \newtcolorbox{todobox}[1][To fill in]{enhanced,breakable,sharp corners,boxrule=0pt,
+    colback=warn!14,colframe=warn!14,borderline west={3pt}{0pt}{warn},
+    coltitle=warn!45!black,colbacktitle=warn!14,fonttitle=\sffamily\bfseries\small,
+    title={TODO --- #1},fontupper=\small\sffamily,left=10pt,right=8pt,top=3pt,bottom=3pt,
+    before skip=8pt,after skip=8pt}
+  \newcommand{\todo}[1]{\textcolor{warn!60!black}{\sffamily\footnotesize[TODO: #1]}}
+\else
+  \NewDocumentEnvironment{todobox}{O{}+b}{}{}
+  \newcommand{\todo}[1]{}
+\fi
+
+% ---------- Table helpers ----------
+\newcommand{\hd}[1]{\textcolor{primary}{\sffamily\bfseries #1}}
+\arrayrulecolor{primary}
+\setlength{\heavyrulewidth}{1.1pt}
+\setlength{\lightrulewidth}{0.6pt}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ---------- Misc ----------
+\newcommand{\etal}{\textit{et~al.}\xspace}

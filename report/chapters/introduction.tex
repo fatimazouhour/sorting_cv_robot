@@ -1,0 +1,11 @@
+This report presents a robotic system that automatically identifies and sorts objects from the images of a camera.
+Objects placed on a work area are detected and classified according to their characteristics. A manipulator arm,
+the Niryo Ned1, then grasps each detected object and deposits it in the zone that corresponds to its category.
+In this project the objects to be sorted are fruits: apples and oranges. Detection relies on a pre-trained YOLO11s model used without
+fine-tuning, and markers indicate where each category must be deposited.
+
+\todo{one or two sentences on the main results, e.g.\ success rate of detection and of the complete sorting cycle}
+
+The report is organised in two parts. The first describes how the project was framed, organised, planned and
+monitored, and what the team learned about managing it. The second describes the technical solution: the system
+architecture, the hardware, the vision pipeline, the robot control, and the experimental results.
