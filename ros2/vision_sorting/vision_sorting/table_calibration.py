@@ -80,6 +80,7 @@ def main():
     ap.add_argument("--cam", required=True, help="URL du flux ESP32 ou index webcam")
     ap.add_argument("--markers", required=True, help="marker.json")
     ap.add_argument("--out", required=True, help="calib.json written here")
+    ap.add_argument("--auto", action="store_true", help="save as soon as all markers are seen")
     args = ap.parse_args()
 
     with open(args.markers) as f:
@@ -95,6 +96,7 @@ def main():
 
     cap = open_camera(args.cam)
     print("c = calibrer | clic = position réelle | q = quitter")
+    saved = False
     while True:
         ok, frame = cap.read()
         if not ok:
@@ -119,7 +121,7 @@ def main():
         k = cv2.waitKey(1) & 0xFF
         if k == ord("q"):
             break
-        if k == ord("c"):
+        if k == ord("c") or (args.auto and not saved and len(found) >= len(marker_pos)):
             newH, ids = compute_homography(found, marker_pos)
             if newH is None:
                 print(f"Il faut voir les 4 marqueurs. Vus : {ids}")
@@ -127,6 +129,7 @@ def main():
             H = newH
             with open(args.out, "w") as f:
                 json.dump({"H": H.tolist(), "markers_px": {str(i): found[i] for i in ids}}, f, indent=2)
+                saved = True
             print(f"Calibration saved in {args.out}. Click to check.")
 
     cap.release()

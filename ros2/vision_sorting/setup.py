@@ -33,6 +33,7 @@ setup(
                             'teach = vision_sorting.teach:main',
                             'detector = vision_sorting.detector:main',
                             'object_locator = vision_sorting.object_locator:main',
+                            'table_calibration = vision_sorting.table_calibration:main',
 
         ],
     },

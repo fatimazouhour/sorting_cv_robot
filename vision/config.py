@@ -1,7 +1,7 @@
 """Vision settings (camera, model, calibration, validation)."""
 
 # --- Camera ---
-CAMERA_URL = "http://10.10.10.99/stream"   # update if the camera IP changes
+CAMERA_URL = "http://10.10.10.99:81/stream"   # update if the camera IP changes
 
 # --- Model ---
 MODEL_PATH = "models/yolo11s.pt"   # weights are not on GitHub (.gitignore)
