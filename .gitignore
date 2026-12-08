@@ -25,3 +25,12 @@ desktop.ini
 
 *.py.swp
 .vs/
+
+#latex generated files
+*.aux
+*.bbl
+*.blg
+*.log
+*.toc
+*.gz
+*.bib
