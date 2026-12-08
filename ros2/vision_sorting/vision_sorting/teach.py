@@ -3,6 +3,8 @@ import sys
 
 import rclpy
 import yaml
+import json 
+
 from rclpy.node import Node
 from rclpy.time import Time
 from rclpy.utilities import remove_ros_args
@@ -29,7 +31,18 @@ class Teach(Node):
         return [round(t.translation.x, 3), round(t.translation.y, 3), round(t.translation.z, 3)]
 
     def save(self, name, xyz):
-        params = {'pick_place': {'ros__parameters': {}}}
+        if self.file.endswith('.json'):            # marker.json for the calibration
+            data = {}
+            if os.path.exists(self.file):
+                with open(self.file) as f:
+                    data = json.load(f)
+            data[name] = xyz[:2]                   # only x, y (markers lie on the table)
+            with open(self.file, 'w') as f:
+                json.dump(data, f, indent=2)
+            self.get_logger().info(f'marker {name} = {xyz[:2]} saved in {self.file}')
+            return
+
+        params = {'pick_place': {'ros__parameters': {}}}   # taught.yaml for pick_place
         if os.path.exists(self.file):
             with open(self.file) as f:
                 params = yaml.safe_load(f)
@@ -37,7 +50,6 @@ class Teach(Node):
         with open(self.file, 'w') as f:
             yaml.safe_dump(params, f, default_flow_style=None, sort_keys=False)
         self.get_logger().info(f'{name} = {xyz} saved in {self.file}')
-
 
 def main(args=None):
     rclpy.init(args=args)
