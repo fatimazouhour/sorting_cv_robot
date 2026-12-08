@@ -1,4 +1,5 @@
-"""Validates fruits before sending them to the robot.
+"""Validates fruits before sending them to the robot (Rim, integration branch),
+settings passed as arguments.
 
 A fruit is VALID if:
   1. it is inside the pick zone (rectangle formed by the ArUco markers, with a margin),
@@ -9,30 +10,27 @@ A fruit is VALID if:
 
 A fruit that meets 1 and 2 but not 3 is "BLOCKED" (too close to another one).
 """
-import json
 import math
 import time
 
-from vision import config
-
-MIN_RATIO = 0.8
-MIN_FRAMES = 5
-ZONE_MARGIN_M = 0.02
 
 
-def load_zone(marker_file=config.MARKER_FILE):
+def zone_from_markers(points, margin):
     """Rectangle (xmin, xmax, ymin, ymax) of the ArUco markers, shrunk by a margin."""
-    with open(marker_file) as f:
-        pts = list(json.load(f).values())
-    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-    return (min(xs) + ZONE_MARGIN_M, max(xs) - ZONE_MARGIN_M,
-            min(ys) + ZONE_MARGIN_M, max(ys) - ZONE_MARGIN_M)
-
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    return (min(xs) + margin, max(xs) - margin,
+            min(ys) + margin, max(ys) - margin)
 
 class StabilityChecker:
-    def __init__(self, zone=None):
+    def __init__(self, zone, stable_time, tolerance, min_separation, min_ratio, min_frames):
+        self.min_ratio = min_ratio
+        self.min_frames = min_frames
+        
         self.history = []   # [(time, [{"fruit", "x", "y", "conf"}, ...]), ...]
-        self.zone = zone or load_zone()
+        self.zone = zone
+        self.stable_time = stable_time
+        self.tolerance = tolerance
+        self.min_separation = min_separation
 
     def in_zone(self, d):
         xmin, xmax, ymin, ymax = self.zone
@@ -42,23 +40,23 @@ class StabilityChecker:
         """Add the detections (in meters) of the current frame."""
         now = time.time() if now is None else now
         self.history.append((now, detections_m))
-        while self.history and now - self.history[0][0] > config.STABLE_TIME_S:
+        while self.history and now - self.history[0][0] > self.stable_time:
             self.history.pop(0)
 
     def _is_still(self, d):
         hits = sum(
             any(o["fruit"] == d["fruit"] and
-                math.hypot(o["x"] - d["x"], o["y"] - d["y"]) < config.STABLE_TOL_M
+                math.hypot(o["x"] - d["x"], o["y"] - d["y"]) < self.tolerance
                 for o in dets)
             for _, dets in self.history)
-        return hits / len(self.history) >= MIN_RATIO
+        return hits / len(self.history) >= self.min_ratio
 
     def evaluate(self):
         """Return (valid, blocked).
         valid:   fruits ready to be picked.
         blocked: still fruits inside the zone, but too close to another one;
                  each also has "gap" = distance (m) to the nearest fruit."""
-        if len(self.history) < MIN_FRAMES:
+        if len(self.history) < self.min_frames:
             return [], []
         latest = self.history[-1][1]
         valid, blocked = [], []
@@ -67,7 +65,7 @@ class StabilityChecker:
                 continue
             gap = min((math.hypot(o["x"] - d["x"], o["y"] - d["y"])
                        for o in latest if o is not d), default=math.inf)
-            if gap >= config.MIN_SEPARATION_M:
+            if gap >= self.min_separation:
                 valid.append(d)
             else:
                 blocked.append({**d, "gap": gap})
