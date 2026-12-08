@@ -1,75 +1,143 @@
 % =====================================================================
-%  Project Gantt chart (TikZ). Edit the \grow lines to change a task.
-%  \grow{row}{no.}{task}{estimate}{first week}{last week}{status}
-%  Weeks are counted from 0 (15 Sep). Status: done (blue, done or ongoing) or todo (amber, planned).
+%  Project Gantt chart (TikZ): tasks grouped by work package (WBS),
+%  durations, dependencies, milestones and members responsible.
+%
+%  \gwp{row}{work package}{who}{first week}{last week}
+%  \gtask{row}{no.}{task}{estimate}{first week}{last week}{status}
+%  \gms{row}{id}{milestone}{position in weeks}
+%  \gdep{from row}{from x}{to row}{first week of the next task}
+%  \gdepm{from row}{from x}{to row}{position of the milestone}
+%
+%  Weeks are counted from 0 (15 Sep). Status: d = done or ongoing,
+%  p = planned / pending. "from x" is the end of the previous bar, in
+%  weeks (last week + 0.88).
 % =====================================================================
 \begin{tikzpicture}[font=\sffamily\scriptsize]
   % ---- geometry
   \def\wk{1.12}        % width of one week (cm)
-  \def\rh{0.60}        % height of one row (cm)
-  \def\xl{7.0}         % x of the estimate column
-  \def\xz{8.5}         % x where the timeline starts
-  \pgfmathsetmacro{\xe}{\xz+14*\wk}   % x where the timeline ends
+  \def\rh{0.50}        % height of one row (cm)
+  \def\xl{6.9}         % x of the estimate column
+  \def\xw{8.3}         % x of the "who" column
+  \def\xz{10.0}        % x where the timeline starts
+  \def\nrows{21}       % number of rows below the header
+  \def\now{12}         % current week (12 = 8 Dec)
+  \pgfmathsetmacro{\xe}{\xz+14*\wk}        % x where the timeline ends
+  \pgfmathsetmacro{\ybot}{-(\nrows+0.5)*\rh}
   \definecolor{rowband}{HTML}{EEF2F8}
 
-  % ---- one task row
-  \newcommand{\grow}[7]{%
+  % ---- work-package summary row
+  \newcommand{\gwp}[5]{%
+    \node[anchor=west,font=\sffamily\scriptsize\bfseries] at (0.1,-#1*\rh) {#2};
+    \node[anchor=west,text=black] at (\xw,-#1*\rh) {#3};
+    \pgfmathsetmacro{\xa}{\xz+(#4+0.12)*\wk}%
+    \pgfmathsetmacro{\xb}{\xz+(#5+0.88)*\wk}%
     \pgfmathsetmacro{\yc}{-#1*\rh}%
-    \node[anchor=west,text=black] at (0.1,\yc) {\textcolor{midgray}{#2}\hspace{4pt}#3};
-    \node[anchor=west,text=midgray] at (\xl,\yc) {#4};
+    \fill[black!75] (\xa,\yc+0.07) -- (\xb,\yc+0.07) -- (\xb,\yc-0.15) -- (\xb-0.12,\yc-0.03)
+                    -- (\xa+0.12,\yc-0.03) -- (\xa,\yc-0.15) -- cycle;
+  }
+  % ---- task row
+  \newcommand{\gtask}[7]{%
+    \node[anchor=west,text=black] at (0.35,-#1*\rh) {\textcolor{midgray}{#2}\hspace{4pt}#3};
+    \node[anchor=west,text=midgray] at (\xl,-#1*\rh) {#4};
     \pgfmathsetmacro{\xa}{\xz+(#5+0.12)*\wk}%
     \pgfmathsetmacro{\xb}{\xz+(#6+0.88)*\wk}%
+    \pgfmathsetmacro{\yc}{-#1*\rh}%
     \ifx#7d \def\barcol{primary}\else\def\barcol{warn}\fi
-    \fill[\barcol,rounded corners=2pt] (\xa,\yc+0.17) rectangle (\xb,\yc-0.17);%
+    \fill[\barcol,rounded corners=2pt] (\xa,\yc+0.14) rectangle (\xb,\yc-0.14);%
+  }
+  % ---- milestone row
+  \newcommand{\gms}[4]{%
+    \node[anchor=west,font=\sffamily\scriptsize\itshape,text=flagred] at (0.35,-#1*\rh) {#2\hspace{4pt}#3};
+    \node[diamond,fill=flagred,minimum width=0.34cm,minimum height=0.34cm,inner sep=0pt]
+          at (\xz+#4*\wk,-#1*\rh) {};
+  }
+  % ---- finish-to-start dependencies
+  \tikzset{dep/.style={draw=midgray,line width=0.5pt,-{Stealth[length=1.3mm,width=1.3mm]}}}
+  \newcommand{\gdep}[4]{%
+    \draw[dep] (\xz+#2*\wk,-#1*\rh) -- (\xz+#4*\wk,-#1*\rh) -- (\xz+#4*\wk,-#3*\rh)
+               -- (\xz+#4*\wk+0.12*\wk,-#3*\rh);
+  }
+  \newcommand{\gdepm}[4]{%
+    \draw[dep] (\xz+#2*\wk,-#1*\rh) -- (\xz+#4*\wk,-#1*\rh) -- (\xz+#4*\wk,-#3*\rh+0.17);
   }
 
-  % ---- backgrounds: banded rows, milestone row (pink), holiday column (27 Oct)
-  \foreach \r in {1,3,5,7,9,11} \fill[rowband] (0,-\r*\rh+0.5*\rh) rectangle (\xe,-\r*\rh-0.5*\rh);
-  \fill[riskHigh!35] (0,-13*\rh+0.5*\rh) rectangle (\xe,-13*\rh-0.5*\rh);
-  \fill[riskHigh!45] (\xz+6*\wk,-0.5*\rh) rectangle (\xz+7*\wk,-13*\rh-0.5*\rh);
-  % ---- grid lines and row separators (drawn under the bars)
-  \foreach \k in {0,...,14} \draw[primary!18,line width=0.3pt] (\xz+\k*\wk,-0.5*\rh) -- (\xz+\k*\wk,-13.5*\rh);
-  \foreach \r in {0,...,13} \draw[primary!12,line width=0.3pt] (0,-\r*\rh-0.5*\rh) -- (\xe,-\r*\rh-0.5*\rh);
+  % ---- backgrounds: work-package rows and holiday column (27 Oct)
+  \foreach \r in {1,5,10,14,16,19} \fill[rowband] (0,-\r*\rh+0.5*\rh) rectangle (\xe,-\r*\rh-0.5*\rh);
+  \fill[riskHigh!45] (\xz+6*\wk,-0.5*\rh) rectangle (\xz+7*\wk,\ybot);
+  % ---- grid lines and row separators
+  \foreach \k in {0,...,14} \draw[primary!18,line width=0.3pt] (\xz+\k*\wk,-0.5*\rh) -- (\xz+\k*\wk,\ybot);
+  \foreach \r in {0,...,\nrows} \draw[primary!12,line width=0.3pt] (0,-\r*\rh-0.5*\rh) -- (\xe,-\r*\rh-0.5*\rh);
 
-  % ---- tasks
-  \grow{1}{01}{Requirements and architecture}{8 h}{0}{1}{d}
-  \grow{2}{02}{Communication architecture design}{8 h}{0}{2}{d}
-  \grow{3}{03}{Niryo Studio exploration}{8 h}{2}{3}{d}
-  \grow{4}{04}{ESP32-CAM setup / connection}{8 h}{3}{5}{d}
-  \grow{5}{05}{Direct Python robot control}{16 h}{4}{8}{d}
-  \grow{6}{06}{YOLO models / datasets}{8 h}{5}{7}{d}
-  \grow{7}{07}{Detection validation}{8 h}{7}{9}{p}
-  \grow{8}{08}{Camera mount / 3D printing}{8 h}{8}{9}{d}
-  \grow{9}{09}{QR codes / tests}{8 h}{8}{9}{p}
-  \grow{10}{10}{Niryo library compatibility}{12 h}{8}{9}{p}
-  % ---- last weeks: only camera--robot integration and report writing
-  \grow{11}{11}{Camera--robot integration}{20 h}{10}{12}{d}
-  \grow{12}{12}{Report writing}{12 h}{10}{12}{d}
-  \node[anchor=west,font=\sffamily\scriptsize\bfseries] at (0.1,-13*\rh) {\textcolor{midgray}{13}\hspace{4pt}Final presentation};
-  \node[anchor=west,text=midgray] at (\xl,-13*\rh) {Milestone};
-  \node[diamond,fill=flagred,minimum width=0.5cm,minimum height=0.5cm,inner sep=0pt]
-        at (\xz+13.5*\wk,-13*\rh) {};
+  % ---- dependencies (drawn before the bars, so that the bars stay on top)
+  \gdepm{2}{1.88}{4}{3}      % 01 -> M1
+  \gdepm{3}{2.88}{4}{3}      % 02 -> M1
+  \gdep{4}{3}{6}{3}          % M1 -> 04
+  \gdep{2}{1.88}{11}{2}      % 01 -> 03
+  \gdep{11}{3.88}{12}{4}     % 03 -> 05
+  \gdep{6}{5.88}{15}{8}      % 04 -> 08
+  \gdepm{8}{9.88}{17}{10}    % 07 -> M2
+  \gdepm{9}{9.88}{17}{10}    % 09 -> M2
+  \gdepm{12}{8.88}{17}{10}   % 05 -> M2
+  \gdepm{13}{9.88}{17}{10}   % 10 -> M2
+  \gdepm{15}{9.88}{17}{10}   % 08 -> M2
+  \gdep{17}{10}{18}{10}      % M2 -> 11
+  \gdepm{18}{12.88}{21}{13.5} % 11 -> M3
+  \gdepm{20}{12.88}{21}{13.5} % 12 -> M3
+
+  % ---- WP1
+  \gwp{1}{WP1 Definition and architecture}{--}{0}{2}
+  \gtask{2}{01}{Requirements and architecture}{8 h}{0}{1}{d}
+  \gtask{3}{02}{Communication architecture design}{8 h}{0}{2}{d}
+  \gms{4}{M1}{Architecture defined}{3}
+  % ---- WP2
+  \gwp{5}{WP2 Camera and computer vision}{AC, RE}{3}{9}
+  \gtask{6}{04}{ESP32-CAM setup / connection}{8 h}{3}{5}{d}
+  \gtask{7}{06}{YOLO models / datasets}{8 h}{5}{7}{d}
+  \gtask{8}{07}{Detection validation}{8 h}{7}{9}{d}
+  \gtask{9}{09}{QR codes / tests}{8 h}{8}{9}{d}
+  % ---- WP3
+  \gwp{10}{WP3 Robot control}{FZ}{2}{9}
+  \gtask{11}{03}{Niryo Studio exploration}{8 h}{2}{3}{d}
+  \gtask{12}{05}{Direct Python robot control}{16 h}{4}{8}{d}
+  \gtask{13}{10}{Niryo library compatibility}{12 h}{8}{9}{d}
+  % ---- WP4
+  \gwp{14}{WP4 Camera stand}{FZ}{8}{9}
+  \gtask{15}{08}{Camera mount / 3D printing}{8 h}{8}{9}{d}
+  % ---- WP5
+  \gwp{16}{WP5 Integration}{AC, RE, FZ}{10}{12}
+  \gms{17}{M2}{Start of integration}{10}
+  \gtask{18}{11}{Camera--robot integration}{20 h}{10}{12}{d}
+  % ---- WP6
+  \gwp{19}{WP6 Report}{AC}{10}{12}
+  \gtask{20}{12}{Report writing}{12 h}{10}{12}{d}
+  % ---- final milestone
+  \gms{21}{M3}{Final presentation}{13.5}
 
   % ---- header
   \node[anchor=west,font=\sffamily\scriptsize\bfseries] at (0.1,0) {TASK};
   \node[anchor=west,font=\sffamily\scriptsize\bfseries] at (\xl,0) {EST.};
+  \node[anchor=west,font=\sffamily\scriptsize\bfseries] at (\xw,0) {WHO};
   \foreach \lab [count=\k from 0] in {15 Sep,22 Sep,29 Sep,06 Oct,13 Oct,20 Oct,27 Oct,03 Nov,10 Nov,17 Nov,24 Nov,01 Dec,08 Dec,15 Dec}
     \node[font=\sffamily\scriptsize\bfseries] at (\xz+\k*\wk+0.5*\wk,0) {\lab};
   \node[font=\sffamily\scriptsize\bfseries,text=flagred] at (\xz+6.5*\wk,0) {27 Oct};
 
-  % ---- current week (1 Dec)
-  \draw[flagred,line width=0.9pt] (\xz+11.5*\wk,0.5) -- (\xz+11.5*\wk,-13.5*\rh);
-  \node[font=\sffamily\tiny\bfseries,text=flagred] at (\xz+11.5*\wk,0.75) {CURRENT};
+  % ---- current week
+  \draw[flagred,line width=0.9pt] (\xz+\now*\wk+0.5*\wk,0.4) -- (\xz+\now*\wk+0.5*\wk,\ybot);
+  \node[font=\sffamily\tiny\bfseries,text=flagred] at (\xz+\now*\wk+0.5*\wk,0.6) {CURRENT};
 
   % ---- legend
-  \begin{scope}[shift={(0,-14.5*\rh-0.2)}]
+  \begin{scope}[shift={(0,\ybot-0.45)}]
     \fill[primary,rounded corners=1pt] (0.1,-0.08) rectangle (0.5,0.12);
-    \node[anchor=west] at (0.65,0.02) {Done / ongoing};
-    \fill[warn,rounded corners=1pt] (4.2,-0.08) rectangle (4.6,0.12);
-    \node[anchor=west] at (4.75,0.02) {Planned / pending};
-    \fill[riskHigh!45] (8.6,-0.08) rectangle (9.0,0.12);
-    \node[anchor=west] at (9.15,0.02) {Holiday (27 Oct)};
-    \node[diamond,fill=flagred,minimum width=0.28cm,minimum height=0.28cm,inner sep=0pt] at (12.6,0.02) {};
-    \node[anchor=west] at (12.85,0.02) {Final milestone};
+    \node[anchor=west] at (0.6,0.02) {Done / ongoing};
+    \fill[warn,rounded corners=1pt] (3.6,-0.08) rectangle (4.0,0.12);
+    \node[anchor=west] at (4.1,0.02) {Planned / pending};
+    \fill[black!75] (7.4,-0.02) rectangle (7.9,0.08);
+    \node[anchor=west] at (8.0,0.02) {Work package};
+    \node[diamond,fill=flagred,minimum width=0.28cm,minimum height=0.28cm,inner sep=0pt] at (11.0,0.02) {};
+    \node[anchor=west] at (11.25,0.02) {Milestone};
+    \draw[midgray,line width=0.5pt,-{Stealth[length=1.3mm,width=1.3mm]}] (13.7,0.02) -- (14.3,0.02);
+    \node[anchor=west] at (14.4,0.02) {Dependency};
+    \fill[riskHigh!45] (17.0,-0.08) rectangle (17.4,0.12);
+    \node[anchor=west] at (17.5,0.02) {Holiday (27 Oct)};
   \end{scope}
 \end{tikzpicture}

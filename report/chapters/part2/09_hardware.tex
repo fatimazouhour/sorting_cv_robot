@@ -3,16 +3,17 @@
 
 \section{Robotic arm}
 
-The robot is a Niryo Ned1 manipulator arm~\cite{niryo_ned}.
+The robot is a Niryo Ned1, a manipulator arm with six joints~\cite{niryo_ned}, fitted with a gripper. The computer
+controls it over Wi-Fi, through the network of the robot.
 
-\begin{todobox}[Niryo Ned1]
-  Main characteristics that matter here (reach, payload, the gripper used, how the robot is controlled).
-\end{todobox}
+\todo{gripper model, reach and payload of the arm}
 
 \section{Camera and stand}
 
 The images come from an ESP32 camera, used with an ESP32 board. The team designed and 3D printed a stand that holds
-it in position (\cref{fig:stand-model,fig:stand-printed,fig:camera-enclosure}).
+it about 28 to 30\,cm above the work area, looking down and forward
+(\cref{fig:stand-model,fig:stand-printed,fig:camera-enclosure}). The camera case hangs from a ball joint, so that its
+angle can be adjusted by hand.
 
 \begin{figure}[!ht]
 \centering
@@ -37,24 +38,41 @@ it in position (\cref{fig:stand-model,fig:stand-printed,fig:camera-enclosure}).
 \label{fig:camera-enclosure}
 \end{figure}
 
-\begin{todobox}[Camera]
-  Resolution, how the images reach the computer, the position of the camera relative to the work area, and the
-  lighting. Mention the webcam used during early tests.
-\end{todobox}
+The firmware of the camera is adapted from the \texttt{CameraWebServer} example for the ESP32. It connects the camera
+to the Wi-Fi network of the robot, with a fixed address, and starts the video stream at $320\times240$ pixels. The
+calibration was made at $640\times480$ pixels: this resolution has to be selected on the web page of the camera, and
+again after each restart.
+
+\todo{lighting}
 
 \section{Workspace}
 
-Markers are used to calibrate the robot.
+The work area is delimited by four ArUco markers (IDs 1, 4, 5 and 6, dictionary \texttt{DICT\_4X4\_50}), which form
+a rectangle of about $23\times36$\,cm in front of the robot (\cref{fig:workspace}). They are used to calibrate the
+camera and to limit the zone where fruits are picked. The positions of the two boxes are taught with the arm.
 
-\begin{todobox}[Workspace]
-  Layout of the work area: robot position, camera view, fruits, deposit zones and the position of the markers.
-  A photo or a top-view sketch works well here.
-\end{todobox}
+\todo{where the apple box and the orange box are placed}
 
 \begin{figure}[ht]
 \centering
-\fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering\sffamily\color{midgray}
-  Photo or sketch of the workspace\\(\texttt{figures/workspace.jpg})}}
-\caption{Experimental workspace.}
+\begin{tikzpicture}[x=18cm,y=18cm,font=\sffamily\scriptsize,
+  mk/.style={fill=black,text=white,minimum size=0.55cm,inner sep=0pt,font=\sffamily\scriptsize\bfseries},
+  ax/.style={-{Stealth[length=2mm]},draw=midgray,thick}]
+  % horizontal = -y of the robot frame (its left is on the left), vertical = x; metres
+  \fill[accent!10] (-0.146,0.155) rectangle (0.178,0.343);
+  \draw[accent,dashed,thick] (-0.146,0.155) rectangle (0.178,0.343);
+  \node[text=primary] at (0.016,0.28) {Pick zone};
+  \node[mk] at (0.191,0.135) {4};
+  \node[mk] at (0.198,0.363) {1};
+  \node[mk] at (-0.166,0.362) {5};
+  \node[mk] at (-0.163,0.138) {6};
+  \node[circle,fill=primary,text=white,minimum size=1.1cm,inner sep=1pt,align=center] (base) at (0,0) {Robot};
+  \draw[ax] (base.north) -- (0,0.095) node[right] {$x$ (front)};
+  \draw[ax] (base.west) -- (-0.095,0) node[above] {$y$ (left)};
+  \draw[flagred,thick] (-0.007,0.2) -- (0.007,0.2) (0,0.193) -- (0,0.207);
+  \node[anchor=west,text=flagred] at (0.01,0.2) {park position (above the table)};
+\end{tikzpicture}
+\caption{Top view of the work area, drawn to scale from the marker positions and the parameters of the code. Black
+squares: ArUco markers and their IDs.}
 \label{fig:workspace}
 \end{figure}

@@ -58,7 +58,13 @@
 \section{Schedule}
 
 The project runs from 15 September to 15 December 2026, with work sessions on Tuesdays from 13:30 to 17:30. There was no
-session on 27 October (holiday). \Cref{fig:gantt} shows the schedule, with the final presentation as the milestone.
+session on 27 October (holiday).
+
+\Cref{fig:gantt} shows the schedule as a Gantt chart: the tasks of the work breakdown structure with their duration,
+their position in time, the main dependencies between them and the members responsible~\cite{moncoutie2026pm}.
+Three milestones mark the key moments: the architecture defined (M1), the start of integration (M2) and the final
+presentation (M3). The dependencies and the milestones M1 and M2 were reconstructed for this report from the order
+of the work.
 
 % rotated on a float page, so that the following text fills the previous page
 \begin{figure}[p]
@@ -67,8 +73,9 @@ session on 27 October (holiday). \Cref{fig:gantt} shows the schedule, with the f
 \begin{minipage}{0.98\textheight}
 \centering
 \resizebox{\linewidth}{!}{\input{figures/gantt}}
-\caption{Project Gantt chart, 15 September -- 15 December 2026. The week-level placement is approximate, tasks overlap across team
-members, and the estimates are work-package hours, not sequential lab hours.}
+\caption{Project Gantt chart, 15 September -- 15 December 2026. AC: Ana Carolina; RE: Rim; FZ: Fatima (from
+\cref{tab:raci}; --: not recorded). The week-level placement is approximate, tasks overlap across team members, and
+the estimates are work-package hours, not sequential lab hours.}
 \label{fig:gantt}
 \end{minipage}}
 \end{figure}
@@ -76,5 +83,5 @@ members, and the estimates are work-package hours, not sequential lab hours.}
 \section{Resources and workload}
 
 Besides the equipment shown in \cref{fig:pbs}, the team used the computer of one member, markers, and a webcam for
-the initial tests only. The software resources were Python, ROS, VS Code and the YOLO11s model, with Niryo Studio at
-the start. The hours in \cref{tab:wbs} are estimates; the time actually spent was not recorded.
+the initial tests only. The software resources were Python, PyNiryo, ROS, OpenCV, VS Code and the YOLO11s model, with
+Niryo Studio at the start. The hours in \cref{tab:wbs} are estimates; the time actually spent was not recorded.
