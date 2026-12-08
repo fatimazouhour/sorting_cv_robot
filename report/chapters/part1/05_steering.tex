@@ -4,20 +4,20 @@
 \section{Progress indicators}
 
 The indicators in \cref{tab:kpi} were derived for this report from the Gantt chart (\cref{fig:gantt}) as it stands
-in the week of 1 December 2026, since steering compares the plan with reality~\cite{moncoutie2026pm}.
+on 8 December 2026, the last day of work, since steering compares the plan with reality~\cite{moncoutie2026pm}.
 
 \begin{table}[!ht]
 \centering\small
-\caption{Progress indicators, week of 1 December 2026.}
+\caption{Progress indicators, 8 December 2026.}
 \label{tab:kpi}
 \rowcolors{2}{softgray}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xp{5cm}}
   \toprule
   \hd{Indicator} & \hd{Value} \\
   \midrule
-  Tasks done or ongoing                                      & 9 of 12 (75\,\%) \\
-  Estimated effort of the tasks done or ongoing              & 96 of 124\,h (77\,\%) \\
-  Pending tasks whose time window has ended                  & 3: tasks 07, 09 and 10 (28\,h) \\
+  Tasks done or ongoing                                      & 12 of 12 (100\,\%) \\
+  Estimated effort of the tasks done or ongoing              & 124 of 124\,h (100\,\%) \\
+  Pending tasks whose time window has ended                  & None \\
   Final milestone (presentation)                             & Not yet reached \\
   Identified risks that materialised (\cref{ch:risks})       & 6 of 8, one of them only in part \\
   \bottomrule
@@ -31,20 +31,20 @@ hours are only estimates and there is no separate initial plan, delays and earne
 
 \begin{table}[!ht]
 \centering\small
-\caption{Project dashboard, 1 December 2026 (costs not covered: no budget data available).}
+\caption{Project dashboard, 8 December 2026 (costs not covered: no budget data available).}
 \label{tab:dashboard}
 \begin{tabularx}{\textwidth}{p{2.4cm}p{2.6cm}>{\raggedright\arraybackslash}X}
   \toprule
   \hd{Dimension} & \hd{Status} & \hd{Comment} \\
   \midrule
   Schedule & \cellcolor{riskMed}Watch closely
-    & Last parts of the robot--camera--computer integration; project ends on 15 December. \\
+    & Integration continued until the last day of work; presentation on 15 December. \\
   Scope    & \cellcolor{riskLow}Normal
     & Reduced to fit the available time. \\
   Quality  & \cellcolor{riskMed}Watch closely
-    & The 80\,\% target is still to be checked (\cref{ch:results}). \\
+    & Fruit recognition validated; success rates against the 80\,\% target not yet measured (\cref{ch:results}). \\
   Risks    & \cellcolor{riskMed}Watch closely
-    & Calibration solution planned; one member will leave. \\
+    & Positions now taught with the arm; one member will leave. \\
   \bottomrule
 \end{tabularx}
 \end{table}
@@ -62,14 +62,18 @@ hours are only estimates and there is no separate initial plan, delays and earne
   \toprule
   \hd{Change} & \hd{Reason} & \hd{Effect on} \\
   \midrule
-  Use of Python, ROS and VS Code to program and operate the robot
+  Use of Python (PyNiryo and ROS) and VS Code to program and operate the robot
     & The connection through Niryo Studio did not work. & Development tools \\
+  Marker positions recorded with the learning mode of the robot, instead of being found with the camera
+    & \todo{reason} & Calibration procedure \\
   Camera and robot both connected to the computer of a team member
     & A direct connection between camera and robot was not possible. & System architecture \\
   Defect detection left out
     & Limited time. & Scope \\
-  Planned: with ROS, place the gripper at each bin position before picking starts
+  With ROS 2, positions of the boxes taught by guiding the arm
     & The calibration was lost. & Operating procedure \\
+  Move from the first version, written with PyNiryo, to ROS 2
+    & \todo{reason} & Robot software and architecture \\
   \bottomrule
 \end{tabularx}
 \end{table}

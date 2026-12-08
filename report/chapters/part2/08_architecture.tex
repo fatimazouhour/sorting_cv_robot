@@ -3,55 +3,65 @@
 
 \section{Overview}
 
-\begin{todobox}[Overview]
-  One paragraph: what the system does from the moment a fruit enters the camera view to the moment the robot
-  drops it in a zone.
-\end{todobox}
-
-\Cref{fig:architecture} shows the processing chain. It is a first draft based on the current plan and should be
-updated as the design settles.
+The system sorts apples and oranges placed in a work area. An ESP32 camera sends images over Wi-Fi to a computer,
+where ROS 2 nodes detect the fruits, convert their position in the image into robot coordinates, check that a fruit
+is ready to be picked and command the Niryo Ned1 to drop it in the box of its type. The computer is the link between
+camera and robot, which could not be connected directly (RK4, \cref{ch:risks}). \Cref{fig:architecture} shows this
+processing chain; the names in the figure are the ROS 2 nodes and topics.
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[font=\sffamily\small,node distance=0.55cm and 0.7cm,
-  blk/.style={rounded corners=3pt,minimum height=1.25cm,minimum width=2.7cm,align=center,
-              fill=primary,text=white,inner sep=5pt},
+\begin{tikzpicture}[font=\sffamily\small,node distance=1.1cm and 1.8cm,
+  blk/.style={rounded corners=3pt,minimum height=1.25cm,minimum width=3.3cm,align=center,
+              fill=primary,text=white,inner sep=4pt},
   alt/.style={blk,fill=accent},
+  inp/.style={blk,fill=accent!15,draw=accent,text=black},
+  top/.style={font=\ttfamily\scriptsize,text=midgray},
   arr/.style={-{Stealth[length=2.2mm]},thick,draw=midgray}]
-  \node[blk] (cam) {Camera\\(ESP32)};
-  \node[alt,right=of cam] (vis) {Object detection\\(YOLO11s)};
-  \node[alt,right=of vis] (map) {Pixel to robot\\coordinates};
-  \node[blk,right=of map] (rob) {Niryo Ned1\\pick and place};
-  \node[blk,below=0.9cm of rob] (zon) {Deposit zones\\(markers)};
-  \draw[arr] (cam) -- (vis);
-  \draw[arr] (vis) -- (map);
-  \draw[arr] (map) -- (rob);
-  \draw[arr] (rob) -- (zon);
+  \node[blk] (cam) {ESP32 camera\\video stream};
+  \node[alt,right=of cam] (pub) {\texttt{image\_publisher}\\reads the stream};
+  \node[alt,right=of pub] (det) {\texttt{detector}\\YOLO11s};
+  \node[alt,below=of det] (loc) {\texttt{object\_locator}\\position, validation};
+  \node[alt,below=of pub] (pick) {\texttt{pick\_place}\\sorting sequence};
+  \node[blk,below=of cam] (rob) {Niryo Ned1\\arm and gripper};
+  \node[inp] (tea) at ($(pick)!0.5!(loc)+(0,-2.2)$) {Positions taught\\in learning mode};
+  \draw[arr] (cam) -- (pub);
+  \draw[arr] (pub) -- node[top,above] {/image\_raw} (det);
+  \draw[arr] (det) -- node[top,right] {/detections} (loc);
+  \draw[arr] (loc) -- node[top,above] {/objects} (pick);
+  \draw[arr] (pick) -- (rob);
+  \draw[arr] (tea.east) -| node[top,pos=0.8,right] {markers} (loc.south);
+  \draw[arr] (tea.west) -| node[top,pos=0.8,left] {boxes} (pick.south);
 \end{tikzpicture}
-\caption{High-level architecture (draft).}
+\caption{Architecture of the system (light blue: ROS 2 nodes on the computer).}
 \label{fig:architecture}
 \end{figure}
 
 \section{Design choices}
 
-\begin{todobox}[Design choices]
-  The main technical decisions and why: keep the solution simple, use a pre-trained detector without
-  fine-tuning, markers to define deposit zones, a low-cost camera. Mention the alternatives considered.
-\end{todobox}
+\Cref{tab:decisions} summarises the main technical decisions.
 
 \begin{table}[ht]
 \centering\small
-\caption{Design decisions (example layout).}
+\caption{Design decisions.}
 \label{tab:decisions}
 \rowcolors{2}{softgray}{white}
-\begin{tabularx}{\textwidth}{p{3.3cm}X X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
   \toprule
   \hd{Topic} & \hd{Choice} & \hd{Reason / alternative} \\
   \midrule
-  Detection model & YOLO11s pre-trained on COCO, without fine-tuning
-                  & See \cref{ch:vision}. \\
-  Camera          & \todo{choice} & \todo{reason} \\
-  Deposit zones   & \todo{choice} & \todo{reason} \\
-\bottomrule
+  Detection model  & YOLO11s pre-trained on COCO, without fine-tuning
+                   & COCO includes both fruits; the smaller YOLO11n was not satisfactory (\cref{ch:vision}). \\
+  Processing       & On the computer of a team member
+                   & Camera and robot could not be connected directly. \\
+  Camera           & ESP32 camera on a 3D-printed stand
+                   & A webcam was used for the first tests only. \\
+  Robot software   & ROS 2
+                   & Replaced a first version written with PyNiryo. \todo{why} \\
+  Marker positions & Recorded by guiding the arm in learning mode
+                   & Used instead of finding the positions with the camera. \todo{why} \\
+  Deposit          & One position per fruit type, taught with the arm and stored in a file
+                   & The markers are used only for calibration and to limit the pick zone. \\
+  \bottomrule
 \end{tabularx}
 \end{table}

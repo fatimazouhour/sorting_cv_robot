@@ -33,7 +33,7 @@ No external risk was retained. The risks are listed in \cref{tab:risk-register} 
   \midrule
   \multicolumn{4}{l}{\hd{Technical risks}} \\
   RK3 & No connection to the robot through Niryo Studio
-      & \emph{Reduce:} use Python, ROS and VS Code.
+      & \emph{Reduce:} use Python (PyNiryo and ROS) and VS Code.
       & Occurred; worked around. \\
   RK4 & No direct connection between camera and robot
       & \emph{Reduce:} connect both to the computer of one member.
@@ -45,8 +45,8 @@ No external risk was retained. The risks are listed in \cref{tab:risk-register} 
       & \emph{Reduce:} tune for the best quality with the lowest latency.
       & Occurred; solved. \\
   RK7 & Loss of the robot calibration
-      & \emph{Reduce:} with ROS, place the gripper at each bin position before picking starts.
-      & Occurred; solution planned. \\
+      & \emph{Reduce:} with ROS 2, teach the positions by guiding the arm in learning mode.
+      & Occurred; worked around. \\
   RK8 & Success rate not above 80\,\%
       & \emph{Reduce:} test the system and correct the problems found.
       & Open; see \cref{ch:results}. \\

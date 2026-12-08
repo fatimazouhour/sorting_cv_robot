@@ -9,30 +9,59 @@ without fine-tuning, since COCO includes the apple and orange classes. For the i
 the smallest model with an acceptable trade-off between detection and latency: the smaller YOLO11n did not detect
 the two fruits satisfactorily.
 
-\begin{todobox}[Detector]
-  Which models were compared, the confidence threshold, and how detections are filtered.
-\end{todobox}
+Only the apple and orange classes are requested from the model, and the centre of each bounding box gives the
+position of the fruit in the image (Listing~\ref{lst:detect}). The detector keeps the detections with a confidence of
+at least 0.3. In the validation test, the apple and the orange of the team were recognised with a confidence above
+0.5 (\cref{ch:results}).
 
-\begin{lstlisting}[language=Python,caption={Detection step (illustrative -- replace with the project code).},label={lst:detect}]
-from ultralytics import YOLO
-
-model = YOLO("yolo11s.pt")        # pre-trained weights, no fine-tuning
-results = model(frame, conf=0.5)  # frame: image from the camera
-
-for box in results[0].boxes:
-    label = model.names[int(box.cls)]
-    x1, y1, x2, y2 = box.xyxy[0].tolist()
+\begin{lstlisting}[language=Python,caption={Detection step, from \texttt{fruit\_detector.py}.},label={lst:detect}]
+result = self.model(frame, classes=self.class_ids,  # apple and orange only
+                    conf=self.conf,                 # 0.3
+                    imgsz=self.imgsz, verbose=False)[0]
+for box in result.boxes:
+    x1, y1, x2, y2 = (float(v) for v in box.xyxy[0])
+    detections.append({"fruit": self.model.names[int(box.cls)],
+                       "conf": float(box.conf),
+                       "u": (x1 + x2) / 2, "v": (y1 + y2) / 2,
+                       "box": (x1, y1, x2, y2)})
 \end{lstlisting}
+
+The camera stream is published as ROS 2 images, at 10 images per second. The detector only keeps the latest one, so
+that images do not queue up while the model is working.
 
 \section{From image to robot coordinates}
 
-\begin{todobox}[Calibration]
-  How a pixel position becomes a position the robot can reach: reference points, transformation used,
-  accuracy obtained.
-\end{todobox}
+A homography $H$, a $3\times3$ perspective transformation, links a pixel $(u,v)$ of the image to a point $(x,y)$ of
+the table in the robot frame, up to a scale factor $s$:
+\[
+  s \begin{pmatrix} x \\ y \\ 1 \end{pmatrix} = H \begin{pmatrix} u \\ v \\ 1 \end{pmatrix}
+\]
 
-\section{Markers and deposit zones}
+Computing $H$ requires points that are known in both frames. The centres of the four ArUco markers are used:
 
-\begin{todobox}[Markers]
-  Which markers define the deposit zones, how they are detected, and how a fruit class is linked to a zone.
-\end{todobox}
+\begin{enumerate}
+  \item \textbf{In the robot frame:} the arm is put in learning mode, in which it can be moved by hand, and guided to
+        each marker. Its position is saved in \texttt{marker.json}, which the \texttt{teach} node can do directly.
+        The camera is not used for this step.
+  \item \textbf{In the image:} OpenCV detects the markers and gives the pixel coordinates of their centres.
+  \item \textbf{Transformation:} $H$ is computed from these four pairs and saved in \texttt{calib.json}.
+\end{enumerate}
+
+The calibration must be redone whenever the camera or the robot is moved. Since $H$ describes the plane of the table,
+while the centre of a fruit is a few centimetres above it, a camera that looks at an angle gives a shifted position.
+The code includes a correction for this height, but it is not applied in the current version.
+
+\todo{positioning error observed after calibration}
+
+\section{Validation before picking}
+
+The \texttt{object\_locator} node only publishes a fruit if it:
+
+\begin{itemize}
+  \item is inside the pick zone, which is the rectangle of the markers reduced by 2\,cm on each side;
+  \item is still: over the last 1.5\,s (at least five images), a fruit of the same type was found within 1.5\,cm of
+        its position in at least 80\,\% of the images;
+  \item is at least 6\,cm away from any other fruit, so that the gripper can reach it.
+\end{itemize}
+
+When several fruits are valid, the one closest to the robot base is picked first.

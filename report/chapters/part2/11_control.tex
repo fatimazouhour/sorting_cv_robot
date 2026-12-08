@@ -3,23 +3,68 @@
 
 \section{Software stack}
 
-The robot is programmed and operated with Python and ROS, using VS Code. The team had to install ROS.
+The system is built with ROS 2, with nodes written in Python using VS Code. It relies on OpenCV (markers and
+homography), Ultralytics (detection) and the ROS 2 driver of Niryo. \Cref{tab:nodes} lists the nodes; a single launch
+file starts all of them except \texttt{teach}, which is run by hand.
 
-\begin{todobox}[Software]
-  ROS version, other libraries used (Ultralytics, the robot's Python interface, OpenCV\ldots), and how the code
-  is organised.
-\end{todobox}
+\begin{table}[!ht]
+\centering\small
+\caption{ROS 2 nodes of the system.}
+\label{tab:nodes}
+\rowcolors{2}{softgray}{white}
+\begin{tabularx}{\textwidth}{>{\ttfamily}p{4cm}>{\raggedright\arraybackslash}X}
+  \toprule
+  \hd{Node} & \hd{Role} \\
+  \midrule
+  image\_publisher & Standard ROS node: reads the camera stream and publishes the images \\
+  detector         & Detects the fruits with YOLO11s \\
+  object\_locator  & Converts pixels to robot coordinates and validates the fruits \\
+  pick\_place      & Chooses the next fruit and runs the sorting sequence \\
+  ned\_compat      & Forwards the arm movement commands to the Ned1 \\
+  teach            & Saves the current position of the arm, for the markers and the boxes \\
+  \bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Pick-and-place sequence}
 
-\begin{todobox}[Sequence]
-  Step-by-step behaviour of the robot for one object: detect, move above, grasp, lift, move to zone, release,
-  return. A flowchart or state diagram fits well.
-\end{todobox}
+The gripper always points downwards. At start, the arm moves to its park position. Then, repeatedly:
+
+\begin{enumerate}
+  \item the node waits 2\,s, takes a new list of valid fruits and chooses the one closest to the robot base;
+  \item it opens the gripper, moves 8\,cm above the fruit, goes down in a straight line, closes the gripper and
+        lifts the fruit;
+  \item it moves to the drop position of that fruit type and opens the gripper;
+  \item it returns to the park position.
+\end{enumerate}
+
+The grasp height and the drop positions are points taught with the arm. If a command fails, the sequence stops.
 
 \section{Integration}
 
-\begin{todobox}[Integration]
-  How the vision and control modules communicate, the main difficulties met when putting them together,
-  and how they were solved.
-\end{todobox}
+The first version of the system was a single Python program that moved the robot with PyNiryo, the Python library of
+Niryo; picking an apple was tested with it. The team then moved to ROS 2, keeping the same detection model and
+validation rules. In this version the parts exchange data through topics, so they can be run and checked
+separately; the vision nodes can also be started without the robot.
+
+The main difficulties are listed in the risk register (\cref{ch:risks}): no connection through Niryo Studio, no
+direct link between camera and robot, the latency of the camera and the loss of the robot calibration. Integration
+continued until 8 December, the last day of work.
+
+\section{Installing and running the system}
+
+The code is organised as follows: \texttt{ros2/vision\_sorting} holds the ROS 2 package; \texttt{main.py},
+\texttt{vision} and \texttt{robot} hold the first version; \texttt{esp32} holds the camera firmware and \texttt{CAD}
+the camera stand. The package needs the ROS 2 driver of Niryo (listed in \texttt{ros2/dependencies.repos}) and the
+Ultralytics library. Before running it, the camera must be set to $640\times480$ and calibrated.
+
+\begin{lstlisting}[language=bash,caption={Build, teach the positions and run.},label={lst:run}]
+colcon build --packages-select vision_sorting
+source install/setup.bash
+# with the robot driver running, guide the arm to each point, then save it
+ros2 run vision_sorting teach target      --ros-args -p file:=$HOME/taught.yaml
+ros2 run vision_sorting teach drop_apple  --ros-args -p file:=$HOME/taught.yaml
+ros2 run vision_sorting teach drop_orange --ros-args -p file:=$HOME/taught.yaml
+# start the complete system
+ros2 launch vision_sorting sorting.launch.py taught:=$HOME/taught.yaml
+\end{lstlisting}

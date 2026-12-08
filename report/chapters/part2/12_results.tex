@@ -3,32 +3,45 @@
 
 \section{Test protocol}
 
-\begin{todobox}[Protocol]
-  How the system was tested: number of trials, objects used, lighting and placement conditions.
-\end{todobox}
+The parts of the system were tested individually before being integrated (\cref{ch:quality}). The recognition was
+validated with the apple and the orange used by the team.
+
+\todo{number of trials, lighting and placement conditions}
 
 \section{Results}
 
 \begin{table}[ht]
 \centering\small
-\caption{Test results (example layout).}
+\caption{Test results.}
 \label{tab:results}
 \rowcolors{2}{softgray}{white}
-\begin{tabularx}{\textwidth}{p{3.8cm}C{1.8cm}C{1.8cm}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
   \toprule
-  \hd{Test} & \hd{Trials} & \hd{Success} & \hd{Comment} \\
+  \hd{Test} & \hd{What was checked} & \hd{Result} \\
   \midrule
-  Detection                 & -- & -- & \todo{comment} \\
-  Pick                      & -- & -- & \todo{comment} \\
-  Sort into correct zone    & -- & -- & \todo{comment} \\
-  End-to-end                & -- & -- & \todo{comment} \\
-\bottomrule
+  Camera and markers     & Video stream and detection of the ArUco markers & Planned tests completed \\
+  Fruit recognition      & Apple and orange seen by the camera, YOLO11s    & Both recognised, confidence above 0.5 \\
+  First picking test     & Single pick of an apple, PyNiryo version        & Successful \\
+  Complete sorting cycle & From recognition to placement, ROS 2 version    & Tested on the robot. \todo{success rate} \\
+  \bottomrule
 \end{tabularx}
 \end{table}
 
 \section{Discussion and limitations}
 
-\begin{todobox}[Discussion]
-  Compare the results with the objectives set in \cref{ch:framing}, explain the main failure cases,
-  and list possible improvements.
-\end{todobox}
+The validation shows that the pre-trained model recognises the fruits of the project without fine-tuning. A
+confidence above 0.5 is not, however, the share of successful trials defined in the objectives
+(\cref{tab:objectives}): without a series of counted trials, the targets above 80\,\% cannot be confirmed.
+
+The current limitations are:
+
+\begin{itemize}
+  \item only apples and oranges are sorted;
+  \item the positions are taught by hand, and the calibration must be redone if the camera or the robot moves;
+  \item the height of the fruit is not compensated in its computed position;
+  \item fruits closer than 6\,cm to each other are not picked;
+  \item the camera resolution has to be selected again after each restart.
+\end{itemize}
+
+Possible next steps are to measure the success rate of each stage over a series of trials, to enable the height
+correction and to set the resolution directly in the firmware of the camera.
