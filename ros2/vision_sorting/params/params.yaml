@@ -11,3 +11,9 @@ pick_place:
     approach: 0.08
     # target: [x, y, z]   
     # drop: [x, y, z]
+detector:
+  ros__parameters:
+    model: yolo11s.pt
+    fruits: [apple, orange]
+    confidence: 0.3
+    image_size: 640

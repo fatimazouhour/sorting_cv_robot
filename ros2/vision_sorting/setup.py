@@ -13,6 +13,7 @@ setup(
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'params'), glob('params/*')),
+        (os.path.join('share', package_name, 'models'), glob('models/*')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -28,7 +29,8 @@ setup(
     entry_points={
         'console_scripts': [ 'pick_place = vision_sorting.pick_place:main',
                             'ned_compat = vision_sorting.ned_compat:main',
-                            'teach = vision_sorting.teach:main'
+                            'teach = vision_sorting.teach:main',
+                            'detector = vision_sorting.detector:main',
 
         ],
     },
