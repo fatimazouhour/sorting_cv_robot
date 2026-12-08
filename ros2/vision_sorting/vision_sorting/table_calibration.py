@@ -20,14 +20,12 @@ import os
 import cv2
 import numpy as np
 
-MARKER_FILE = "data/marker.json"
-CALIB_FILE = "data/calib.json"
 ARUCO_DICT = cv2.aruco.DICT_4X4_50
 
 
 # ---------- Utilisable par le reste du projet ----------
 
-def load_homography(path=CALIB_FILE):
+def load_homography(path):
     with open(path) as f:
         return np.array(json.load(f)["H"])
 
@@ -80,12 +78,14 @@ def open_camera(src):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cam", required=True, help="URL du flux ESP32 ou index webcam")
+    ap.add_argument("--markers", required=True, help="marker.json")
+    ap.add_argument("--out", required=True, help="calib.json written here")
     args = ap.parse_args()
 
-    with open(MARKER_FILE) as f:
+    with open(args.markers) as f:
         marker_pos = {int(k): v for k, v in json.load(f).items()}
 
-    H = load_homography() if os.path.exists(CALIB_FILE) else None
+    H = load_homography(args.out) if os.path.exists(args.out) else None
     clicked = []
     cv2.namedWindow("calibration")
     cv2.setMouseCallback(
@@ -125,10 +125,9 @@ def main():
                 print(f"Il faut voir les 4 marqueurs. Vus : {ids}")
                 continue
             H = newH
-            os.makedirs("data", exist_ok=True)
-            with open(CALIB_FILE, "w") as f:
+            with open(args.out, "w") as f:
                 json.dump({"H": H.tolist(), "markers_px": {str(i): found[i] for i in ids}}, f, indent=2)
-            print(f"Calibration enregistrée dans {CALIB_FILE}. Clique pour vérifier.")
+            print(f"Calibration saved in {args.out}. Click to check.")
 
     cap.release()
     cv2.destroyAllWindows()
