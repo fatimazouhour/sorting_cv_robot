@@ -14,6 +14,7 @@ setup(
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'params'), glob('params/*')),
         (os.path.join('share', package_name, 'models'), glob('models/*')),
+        (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -31,6 +32,7 @@ setup(
                             'ned_compat = vision_sorting.ned_compat:main',
                             'teach = vision_sorting.teach:main',
                             'detector = vision_sorting.detector:main',
+                            'object_locator = vision_sorting.object_locator:main',
 
         ],
     },

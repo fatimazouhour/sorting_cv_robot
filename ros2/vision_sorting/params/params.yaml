@@ -4,6 +4,8 @@ ned_compat:
     timeout: 60.0
 pick_place:
   ros__parameters:
+    fruits: [apple, orange]
+    settle_time: 2.0
     gripper_id: 13
     gripper_speed: 500
     park: [0.20, 0.0, 0.20]          # x y z in metres, base frame
@@ -17,3 +19,15 @@ detector:
     fruits: [apple, orange]
     confidence: 0.3
     image_size: 640
+
+object_locator:
+  ros__parameters:
+    calib_file: ~/ros2_ws/src/sorting_cv_robot/ros2/vision_sorting/calibration/calib.json
+    marker_file: ~/ros2_ws/src/sorting_cv_robot/ros2/vision_sorting/calibration/marker.json
+    min_ratio: 0.8
+    min_frames: 5
+    zone_margin: 0.02
+    stable_time: 1.5
+    tolerance: 0.015
+    min_separation: 0.06
+    frame_id: base_link
