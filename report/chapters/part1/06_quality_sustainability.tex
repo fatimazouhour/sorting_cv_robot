@@ -1,0 +1,53 @@
+\chapter{Quality and Sustainability}
+\label{ch:quality}
+
+\section{Quality}
+
+The main quality criterion is the 80\,\% success target (\cref{tab:objectives}). To find problems early, the team
+tested the parts individually, in this order: the connection between the robot and Niryo Studio, where the first
+problem appeared (RK3); the camera with the detection model only; the movements of the robot, once connected; and
+finally the integration. The tuning of the camera latency (RK6) can be read, after the fact, as a
+Plan--Do--Check--Act cycle~\cite{moncoutie2026pm}: set a goal, change the settings, compare quality and latency, and
+keep the best balance.
+
+The code is saved in a GitHub repository: \url{https://github.com/fatimazouhour/sorting_cv_robot}.
+
+\todo{how to install and run the system, including the camera settings}
+
+\section{Sustainability}
+
+\Cref{tab:lifecycle} identifies the main environmental aspects. It is not a full life cycle assessment as framed by
+ISO~14040~\cite{iso14040}, and nothing was measured.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Environmental aspects across the life cycle (qualitative).}
+\label{tab:lifecycle}
+\rowcolors{2}{softgray}{white}
+\begin{tabularx}{\textwidth}{p{4.2cm}>{\raggedright\arraybackslash}X}
+  \toprule
+  \hd{Stage} & \hd{Points to consider} \\
+  \midrule
+  Raw materials and manufacturing & Electronic equipment; material and electricity for 3D printing the camera stand \\
+  Use                             & Electricity for the robot, the camera and the computer \\
+  End of life                     & Reuse of the equipment and stand; treatment of electronic and printed waste \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+The camera stand (\cref{fig:stand-printed}) was printed in PLA in about 6~hours. One part did not fit and had to be
+reprinted; testing the fit of the joints on a small piece could help avoid such rework in the future. Using a
+pre-trained model without further training (\cref{ch:vision}) also avoids the computing that training would need.
+
+\section{Responsibility}
+
+\begin{itemize}
+  \item \textbf{Software licence:} the Ultralytics model is distributed under AGPL-3.0~\cite{ultralytics_yolo11};
+        its conditions should be checked before the code is shared or reused.
+  \item \textbf{Data protection:} if camera images showed identifiable people, rules such as the GDPR would have to
+        be considered; only the necessary images should be kept.
+  \item \textbf{Model reliability:} the model learned from data that the team did not collect, so it must be checked
+        with the camera, lighting and fruits of the project.
+\end{itemize}
+
+\todo{safety precautions taken when operating the robot}

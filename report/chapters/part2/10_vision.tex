@@ -1,0 +1,38 @@
+\chapter{Computer Vision}
+\label{ch:vision}
+
+\section{Object detection}
+
+The team tested different YOLO models and, by consensus, chose YOLO11s from
+Ultralytics~\cite{ultralytics_yolo11}, downloaded pre-trained on the COCO dataset~\cite{lin2014coco} and used
+without fine-tuning, since COCO includes the apple and orange classes. For the images of the ESP32 camera, it kept
+the smallest model with an acceptable trade-off between detection and latency: the smaller YOLO11n did not detect
+the two fruits satisfactorily.
+
+\begin{todobox}[Detector]
+  Which models were compared, the confidence threshold, and how detections are filtered.
+\end{todobox}
+
+\begin{lstlisting}[language=Python,caption={Detection step (illustrative -- replace with the project code).},label={lst:detect}]
+from ultralytics import YOLO
+
+model = YOLO("yolo11s.pt")        # pre-trained weights, no fine-tuning
+results = model(frame, conf=0.5)  # frame: image from the camera
+
+for box in results[0].boxes:
+    label = model.names[int(box.cls)]
+    x1, y1, x2, y2 = box.xyxy[0].tolist()
+\end{lstlisting}
+
+\section{From image to robot coordinates}
+
+\begin{todobox}[Calibration]
+  How a pixel position becomes a position the robot can reach: reference points, transformation used,
+  accuracy obtained.
+\end{todobox}
+
+\section{Markers and deposit zones}
+
+\begin{todobox}[Markers]
+  Which markers define the deposit zones, how they are detected, and how a fruit class is linked to a zone.
+\end{todobox}

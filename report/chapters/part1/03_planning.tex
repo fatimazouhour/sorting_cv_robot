@@ -1,0 +1,80 @@
+\chapter{Planning}
+\label{ch:planning}
+
+% Slides: PBS / WBS / OBS, task network (PERT), critical path, Gantt chart, milestones,
+% resources and workload, planning tools.
+
+\section{Product and work breakdown}
+
+\Cref{fig:pbs} shows \emph{what} the project delivers (PBS) and \cref{tab:wbs} \emph{how} the work is organised
+(WBS).
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\sffamily\small,
+  lvl0/.style={rounded corners=3pt,fill=primary,text=white,minimum width=5cm,minimum height=0.8cm,align=center},
+  lvl1/.style={rounded corners=3pt,fill=accent,text=white,text width=4.2cm,minimum height=1cm,align=center},
+  leaf/.style={rounded corners=3pt,fill=accent!15,draw=accent,text width=4.2cm,minimum height=2.7cm,align=center},
+  line/.style={draw=midgray,thick}]
+  \node[lvl0] (root) {Fruit sorting project};
+  \node[lvl1] (b) at (0,-1.7) {Software};
+  \node[lvl1] (a) at (-5.1,-1.7) {Physical prototype};
+  \node[lvl1] (c) at (5.1,-1.7) {Final deliverables};
+  \node[leaf,below=0.35cm of a] (a2) {Niryo Ned1 arm\\[3pt] ESP32 camera and board\\[3pt] 3D-printed camera stand\\[3pt]
+                                      Sorting area};
+  \node[leaf,below=0.35cm of b] (b2) {Fruit recognition (YOLO11s)\\[3pt] Robot control (Python, ROS)\\[3pt]
+                                      Camera--computer--robot link};
+  \node[leaf,below=0.35cm of c] (c2) {Final report\\[3pt] Live demonstration};
+  \foreach \n in {a,b,c} \draw[line] (root.south) -- ++(0,-0.4) -| (\n.north);
+  \foreach \n/\m in {a/a2,b/b2,c/c2} \draw[line] (\n.south) -- (\m.north);
+\end{tikzpicture}
+\caption{Product breakdown structure.}
+\label{fig:pbs}
+\end{figure}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Work breakdown structure (task numbers as in the Gantt chart).}
+\label{tab:wbs}
+\rowcolors{2}{softgray}{white}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}XC{1.8cm}}
+  \toprule
+  \hd{Work package} & \hd{Tasks} & \hd{Estimate} \\
+  \midrule
+  WP1 Definition and architecture & 01 Requirements and architecture; 02 Communication architecture design & 16\,h \\
+  WP2 Camera and computer vision  & 04 ESP32-CAM setup and connection; 06 YOLO models and datasets;
+                                    07 Detection validation; 09 QR codes and tests & 32\,h \\
+  WP3 Robot control               & 03 Niryo Studio exploration; 05 Direct Python robot control;
+                                    10 Niryo library compatibility & 36\,h \\
+  WP4 Camera stand                & 08 Camera mount and 3D printing & 8\,h \\
+  WP5 Integration                 & 11 Camera--robot integration & 20\,h \\
+  WP6 Report                      & 12 Report writing & 12\,h \\
+  \midrule
+  Total                           & 12 tasks & 124\,h \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Schedule}
+
+The project runs from 15 September to 15 December 2026, with work sessions on Tuesdays from 13:30 to 17:30. There was no
+session on 27 October (holiday). \Cref{fig:gantt} shows the schedule, with the final presentation as the milestone.
+
+% rotated on a float page, so that the following text fills the previous page
+\begin{figure}[p]
+\centering
+\rotatebox{90}{%
+\begin{minipage}{0.98\textheight}
+\centering
+\resizebox{\linewidth}{!}{\input{figures/gantt}}
+\caption{Project Gantt chart, 15 September -- 15 December 2026. The week-level placement is approximate, tasks overlap across team
+members, and the estimates are work-package hours, not sequential lab hours.}
+\label{fig:gantt}
+\end{minipage}}
+\end{figure}
+
+\section{Resources and workload}
+
+Besides the equipment shown in \cref{fig:pbs}, the team used the computer of one member, markers, and a webcam for
+the initial tests only. The software resources were Python, ROS, VS Code and the YOLO11s model, with Niryo Studio at
+the start. The hours in \cref{tab:wbs} are estimates; the time actually spent was not recorded.

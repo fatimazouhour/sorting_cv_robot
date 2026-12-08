@@ -1,0 +1,49 @@
+% ----------------------------- Cover page ---------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\noindent\begin{tikzpicture}[remember picture,overlay]
+  % blue band on the left edge
+  \fill[primary] (current page.north west) rectangle ([xshift=0.9cm]current page.south west);
+  \fill[accent]  ([xshift=0.9cm]current page.north west) rectangle ([xshift=1.05cm]current page.south west);
+\end{tikzpicture}
+
+\noindent\hspace*{1.4cm}\begin{minipage}[t][0.94\textheight][t]{\dimexpr\textwidth-1.4cm\relax}
+\setlength{\parindent}{0pt}
+\vspace*{0.8cm}
+% Logos: drop files into figures/logos/ (ensea.png, unb.png)
+\noindent
+\IfFileExists{figures/logos/ensea.png}%
+  {\includegraphics[height=1.9cm]{figures/logos/ensea.png}}%
+  {{\sffamily\Large\bfseries ENSEA}}
+\hfill
+\IfFileExists{figures/logos/unb.png}%
+  {\includegraphics[height=1.4cm]{figures/logos/unb.png}}{}
+
+\vspace{2.2cm}
+
+{\sffamily\bfseries\small\color{primary}\MakeUppercase{Project report}}\\[12pt]
+{\sffamily\bfseries\fontsize{34}{40}\selectfont\ReportTitle}\\[14pt]
+{\sffamily\Large\color{midgray}\ReportSubtitle}\\[16pt]
+{\color{primary}\rule{4.5cm}{2pt}}
+
+\vfill
+\begin{center}
+\IfFileExists{figures/robot.png}%
+  {\includegraphics[height=7.2cm]{figures/robot.png}}{}
+\end{center}
+\vfill
+
+\begin{minipage}[t]{0.5\linewidth}
+  {\sffamily\bfseries\small\color{primary}\MakeUppercase{Team}}\\[4pt]
+  {\large\ReportAuthors}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.38\linewidth}
+  {\sffamily\bfseries\small\color{primary}\MakeUppercase{Supervision}}\\[4pt]
+  {\large\ReportSupervisor}
+\end{minipage}
+
+\vspace{1.4cm}
+{\sffamily\small\color{midgray}\ReportInstitution\quad\textbar\quad\ReportYear\quad\textbar\quad\ReportDate}
+\vspace{0.6cm}
+\end{minipage}
+\end{titlepage}

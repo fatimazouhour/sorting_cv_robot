@@ -1,0 +1,76 @@
+% =====================================================================
+%  Project report -- main file
+%  Compile with pdfLaTeX (Overleaf default). Bibliography: BibTeX.
+%  Structure:  Introduction | Part I  Project Management | Part II  Technical
+% =====================================================================
+\documentclass[11pt,a4paper,oneside,parskip=half,numbers=noenddot,bibliography=totoc]{scrreprt}
+
+% ---- Draft switch: \todostrue shows the yellow TODO notes, \todosfalse hides them
+\newif\iftodos
+\todostrue
+
+% ---- Report metadata (edit here, used by cover, headers and PDF properties)
+\newcommand{\ReportTitle}{Fruit Sorting Robot\\[2pt] with Computer Vision}   % working title
+\newcommand{\ReportTitlePlain}{Fruit Sorting Robot with Computer Vision}
+\newcommand{\ReportSubtitle}{Project Management and Technical Report}
+\newcommand{\ReportShort}{Fruit Sorting Robot -- Project Report}
+\newcommand{\ReportAuthors}{Ana Carolina Kinoshita Uehara\\ Fatima Zouhour\\ Rim El Ibrahimi}
+\newcommand{\ReportSupervisor}{Ayoub Jebri}
+\newcommand{\ReportInstitution}{ENSEA -- Cergy, France}
+\newcommand{\ReportYear}{Academic year 2026--2027}
+\newcommand{\ReportDate}{December 2026}
+
+\input{preamble}
+
+\begin{document}
+
+% ------------------------------ Front matter ------------------------------
+\pagenumbering{Roman}
+\input{cover}
+
+\addchap{Abstract}
+\input{chapters/abstract}
+
+\clearpage
+\tableofcontents
+
+% ------------------------------ Main matter -------------------------------
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Introduction}
+\input{chapters/introduction}
+
+% ------------------------------ Part I ------------------------------------
+\renewcommand{\parttext}{Framing, organisation, planning, risks, steering, quality and sustainability, and what the team learned about working together.}
+\part{Project Management}
+\clearpage   % the part title stays alone on its page
+\input{chapters/part1/01_framing}
+\input{chapters/part1/02_organization}
+\input{chapters/part1/03_planning}
+\input{chapters/part1/04_risks}
+\input{chapters/part1/05_steering}
+\input{chapters/part1/06_quality_sustainability}
+\input{chapters/part1/07_lessons}
+
+% ------------------------------ Part II -----------------------------------
+\renewcommand{\parttext}{System architecture, hardware, computer vision, robot control, integration, and experimental results.}
+\part{Technical Description}
+\clearpage   % the part title stays alone on its page
+\input{chapters/part2/08_architecture}
+\input{chapters/part2/09_hardware}
+\input{chapters/part2/10_vision}
+\input{chapters/part2/11_control}
+\input{chapters/part2/12_results}
+
+% ------------------------------ Closing -----------------------------------
+\chapter{Conclusion}
+\input{chapters/conclusion}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\appendix
+\input{chapters/appendix}
+
+\end{document}

@@ -1,0 +1,60 @@
+\chapter{Project Framing}
+\label{ch:framing}
+
+% Slides: "Framing a project" (vision, SMART objectives, charter), "Requirements analysis",
+% "Project scope", "A project's lifecycle", "Pillar triangle".
+
+Sorting objects by hand is slow, repetitive and easy to get wrong. The vision of this project is a robotic arm that
+sorts fruits by itself from what a camera sees. The expected deliverables are a working prototype (camera, robotic
+arm and sorting area), a recognition program, a final report and a live demonstration.
+
+\section{Objectives and requirements}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Objectives and requirements, to be met by 15 December 2026 and verified through test trials
+(R1--R3: functional; R4: non-functional; the target above 80\,\% applies to every step and to the complete cycle).}
+\label{tab:objectives}
+\rowcolors{2}{softgray}{white}
+\begin{tabularx}{\textwidth}{p{0.8cm}>{\bfseries\sffamily}p{3.8cm}>{\raggedright\arraybackslash}XC{1.6cm}}
+  \toprule
+  \hd{ID} & \hd{Objective} & \hd{Measure} & \hd{Target} \\
+  \midrule
+  R1 & Recognise the fruit     & Share of fruits correctly recognised and distinguished (apple, orange) & $>80\,\%$ \\
+  R2 & Grasp the fruit         & Share of fruits correctly located and grasped & $>80\,\%$ \\
+  R3 & Place the fruit         & Share of fruits deposited in the zone of their type & $>80\,\%$ \\
+  R4 & Complete sorting cycle  & Share of cycles that succeed from recognition to placement & $>80\,\%$ \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\todo{any further requirement, e.g.\ time per cycle, lighting conditions, size of the work area}
+
+\section{Scope}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Project scope.}
+\label{tab:scope}
+\rowcolors{2}{softgray}{white}
+\begin{tabularx}{\textwidth}{>{\bfseries\sffamily}p{2.6cm}X}
+  \toprule
+  \hd{} & \hd{Items} \\
+  \midrule
+  \textcolor{accent}{In scope}     & recognition of apples and oranges in a controlled area; picking each fruit and placing it in the zone that matches its type \\
+  \textcolor{accent}{Out of scope} & detection of defects or anomalies on the fruits; moving robots; unknown objects (any object other than apples and oranges); outdoor use \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Constraints and trade-offs}
+
+\begin{itemize}
+  \item \textbf{Time.} The project ends on 15 December 2026, because some members will not be here in the next
+        semester.
+  \item \textbf{Availability of the team.} The members work on other courses at the same time.
+  \item \textbf{Team continuity.} Some members will stay for one semester only, so the work must be documented well
+        enough for others to continue it.
+\end{itemize}
+
+Because of the limited time, the team decided together to leave defect detection out of the scope.

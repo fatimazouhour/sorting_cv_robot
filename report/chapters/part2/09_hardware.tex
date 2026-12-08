@@ -1,0 +1,60 @@
+\chapter{Hardware}
+\label{ch:hardware}
+
+\section{Robotic arm}
+
+The robot is a Niryo Ned1 manipulator arm~\cite{niryo_ned}.
+
+\begin{todobox}[Niryo Ned1]
+  Main characteristics that matter here (reach, payload, the gripper used, how the robot is controlled).
+\end{todobox}
+
+\section{Camera and stand}
+
+The images come from an ESP32 camera, used with an ESP32 board. The team designed and 3D printed a stand that holds
+it in position (\cref{fig:stand-model,fig:stand-printed,fig:camera-enclosure}).
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[b]{0.44\textwidth}
+  \centering
+  \includegraphics[height=7.6cm]{figures/camera_mount_prototype_cropped.png}
+  \caption{Prototype of the camera stand (3D model).}
+  \label{fig:stand-model}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.52\textwidth}
+  \centering
+  \includegraphics[height=7.6cm]{figures/camera_mount.jpeg}
+  \caption{3D-printed camera stand, with the robot in the background.}
+  \label{fig:stand-printed}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[height=7.6cm]{figures/camera_inside.jpeg}
+\caption{ESP32 camera inside its 3D-printed enclosure.}
+\label{fig:camera-enclosure}
+\end{figure}
+
+\begin{todobox}[Camera]
+  Resolution, how the images reach the computer, the position of the camera relative to the work area, and the
+  lighting. Mention the webcam used during early tests.
+\end{todobox}
+
+\section{Workspace}
+
+Markers are used to calibrate the robot.
+
+\begin{todobox}[Workspace]
+  Layout of the work area: robot position, camera view, fruits, deposit zones and the position of the markers.
+  A photo or a top-view sketch works well here.
+\end{todobox}
+
+\begin{figure}[ht]
+\centering
+\fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering\sffamily\color{midgray}
+  Photo or sketch of the workspace\\(\texttt{figures/workspace.jpg})}}
+\caption{Experimental workspace.}
+\label{fig:workspace}
+\end{figure}

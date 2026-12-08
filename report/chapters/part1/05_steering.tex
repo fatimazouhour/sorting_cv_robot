@@ -1,0 +1,75 @@
+\chapter{Project Steering}
+\label{ch:steering}
+
+\section{Progress indicators}
+
+The indicators in \cref{tab:kpi} were derived for this report from the Gantt chart (\cref{fig:gantt}) as it stands
+in the week of 1 December 2026, since steering compares the plan with reality~\cite{moncoutie2026pm}.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Progress indicators, week of 1 December 2026.}
+\label{tab:kpi}
+\rowcolors{2}{softgray}{white}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xp{5cm}}
+  \toprule
+  \hd{Indicator} & \hd{Value} \\
+  \midrule
+  Tasks done or ongoing                                      & 9 of 12 (75\,\%) \\
+  Estimated effort of the tasks done or ongoing              & 96 of 124\,h (77\,\%) \\
+  Pending tasks whose time window has ended                  & 3: tasks 07, 09 and 10 (28\,h) \\
+  Final milestone (presentation)                             & Not yet reached \\
+  Identified risks that materialised (\cref{ch:risks})       & 6 of 8, one of them only in part \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+The percentages are not completion rates, because the chart does not separate completed from ongoing tasks. As the
+hours are only estimates and there is no separate initial plan, delays and earned value were not measured.
+
+\section{Project dashboard}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Project dashboard, 1 December 2026 (costs not covered: no budget data available).}
+\label{tab:dashboard}
+\begin{tabularx}{\textwidth}{p{2.4cm}p{2.6cm}>{\raggedright\arraybackslash}X}
+  \toprule
+  \hd{Dimension} & \hd{Status} & \hd{Comment} \\
+  \midrule
+  Schedule & \cellcolor{riskMed}Watch closely
+    & Last parts of the robot--camera--computer integration; project ends on 15 December. \\
+  Scope    & \cellcolor{riskLow}Normal
+    & Reduced to fit the available time. \\
+  Quality  & \cellcolor{riskMed}Watch closely
+    & The 80\,\% target is still to be checked (\cref{ch:results}). \\
+  Risks    & \cellcolor{riskMed}Watch closely
+    & Calibration solution planned; one member will leave. \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Change management}
+
+\Cref{tab:changes} records the main changes. Their effect on the schedule was not quantified.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Main changes during the project.}
+\label{tab:changes}
+\rowcolors{2}{softgray}{white}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}}
+  \toprule
+  \hd{Change} & \hd{Reason} & \hd{Effect on} \\
+  \midrule
+  Use of Python, ROS and VS Code to program and operate the robot
+    & The connection through Niryo Studio did not work. & Development tools \\
+  Camera and robot both connected to the computer of a team member
+    & A direct connection between camera and robot was not possible. & System architecture \\
+  Defect detection left out
+    & Limited time. & Scope \\
+  Planned: with ROS, place the gripper at each bin position before picking starts
+    & The calibration was lost. & Operating procedure \\
+  \bottomrule
+\end{tabularx}
+\end{table}
