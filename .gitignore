@@ -1,13 +1,11 @@
 .venv/
 
 __pycache__/
-*.pytest_cache
+*.swp
+.pytest_cache/
 
 *.pt
-data/*.json
 .vscode/
-
-*.json
 
 *.env
 
@@ -33,4 +31,9 @@ desktop.ini
 *.log
 *.toc
 *.gz
-*.bib
+*.out
+
+#colcon
+build/
+install/
+log/
