@@ -1,28 +1,46 @@
 # Interfaces: what each step receives and returns
 
-Common frame: the **robot frame**, in **meters**. Origin = center of the robot base,
-x = forward, y = left. This is the frame shown by Niryo Studio, the one used to
-measure the ArUco markers (`data/marker.json`).
+Common frame: the **robot frame** (`base_link`), in **metres**. Origin = centre of the robot base,
+x = forward, y = left. The ArUco marker positions (`ros2/vision_sorting/calibration/marker.json`)
+are taught in this frame with the `teach` node.
 
-| # | Function | Input | Output |
+## Between the nodes (ROS 2 topics and actions)
+
+| Topic / action | Type | From -> to | Content |
 |---|---|---|---|
-| 1 | `FrameReader.read()` (vision/camera.py) | — | `(frame, frame_id)`: BGR image 640×480 (or `None`), `int` counter |
-| 2 | `FruitDetector.detect(frame)` (vision/detector.py) | BGR image | `list[dict]`: `{"fruit": str, "conf": float, "u": float, "v": float, "box": (x1, y1, x2, y2)}` — **pixels** |
-| 3 | `pixel_to_robot(H, u, v)` (vision/calibration.py) | 3×3 matrix `H`, pixel | `(x, y)` in **meters** |
-| 4 | `correct_height(x, y, cam_pos, h)` (optional) | `(x, y)` m | corrected `(x, y)` m |
-| 5 | `StabilityChecker.add(dets)` / `.evaluate()` (vision/stability.py) | `list[dict]`: `{"fruit", "x", "y", "conf"}` | `(valid, blocked)`: same format, **valid fruits** / fruits too close to another one |
-| 6 | `choose(fruits)` (main.py) | `list[dict]` | `dict` `{"fruit", "x", "y", "conf"}` or `None` |
-| 7 | `Robot.sort_one(fruit, x, y)` (robot/) | `str`, `float`, `float` (m) | `True` if sorted, `False` on failure — **never raises** |
+| `/image_raw` | `sensor_msgs/Image` | `image_publisher` -> `detector` | BGR image 640×480 from the ESP32-CAM, 10 Hz |
+| `/detections` | `vision_msgs/Detection2DArray` | `detector` -> `object_locator` | one `Detection2D` per fruit: box centre and size in **pixels**, `class_id` (`apple`, `orange`) and score |
+| `/objects` | `vision_msgs/Detection3DArray` | `object_locator` -> `pick_place` | fruits **ready to pick** (still, inside the zone, isolated): `bbox.center.position.x/y` in **metres**, `class_id`, score; `frame_id = base_link` |
+| `/niryo_robot_arm_commander/robot_action` | `niryo_ned_ros2_interfaces/action/RobotMove` | `pick_place` -> `ned_compat` -> robot (rosbridge) | arm moves (pose / linear pose) |
+| `/niryo_robot_tools_commander/action_server` | `niryo_ned_ros2_interfaces/action/Tool` | `pick_place` -> Niryo driver -> robot | open / close the gripper |
 
-## The vision -> robot contract (step 7)
+## Inside the nodes (Python functions)
 
-- `fruit`: exactly one name from `vision/config.py: TARGET_FRUITS` (`"apple"`, `"orange"`).
-  The robot must have a box for each name.
-- `x`, `y`: meters, robot frame. **No z**: the grasp height is the robot's choice.
-- Gripper orientation: pointing down, `(roll, pitch, yaw) = (0, 1.57, 0)`.
-- The call is **blocking**: it returns once the arm is back out of the camera's view.
+| Function | File | Input | Output |
+|---|---|---|---|
+| `FruitDetector.detect(frame)` | `fruit_detector.py` | BGR image | `list[dict]`: `{"fruit", "conf", "u", "v", "box": (x1, y1, x2, y2)}`, **pixels** |
+| `pixel_to_robot(H, u, v)` | `table_calibration.py` | 3×3 homography `H`, pixel | `(x, y)` in **metres** |
+| `correct_height(x, y, cam_pos, h)` | `table_calibration.py` | `(x, y)` m | corrected `(x, y)` m (not used yet) |
+| `StabilityChecker.add(dets)` / `.evaluate()` | `stability.py` | `list[dict]`: `{"fruit", "x", "y", "conf"}` | `(valid, blocked)`: fruits ready to pick / still fruits too close to another one |
+| `PickPlace.next_fruit()` | `pick_place.py` | latest `/objects` | `(fruit, x, y)` of the fruit nearest to the robot base |
+| `PickPlace.pick_and_place(target, drop)` | `pick_place.py` | `[x, y, z]`, `[x, y, z]` (m) | `True` if every step succeeded, `False` otherwise |
 
-## Two robot-side implementations
+## When is a fruit "ready to pick"? (object_locator)
 
-- `robot/robot.py` (PyNiryo, port 40001): tested, used by `main.py --robot`.
-- `ros2/vision_sorting/` (ROS 2): must provide the same `sort_one(fruit, x, y)` to be interchangeable.
+1. It is inside the rectangle of the markers, shrunk by `zone_margin` (2 cm).
+2. It has been still for `stable_time` (1.5 s): in at least `min_ratio` (80 %) of the frames, a
+   fruit of the same class was within `tolerance` (1.5 cm) of its position, over at least
+   `min_frames` (5) frames.
+3. No other fruit is closer than `min_separation` (6 cm), so the gripper has room.
+
+## The sorting cycle (pick_place)
+
+- At start, the arm moves to `park`.
+- Then, repeatedly: wait `settle_time` (2 s), take the fruit in `/objects` nearest to the robot base,
+  open the gripper, move `approach` (8 cm) above the fruit, go down in a straight line to the grasp
+  height (z of the taught `target`), close, lift, move to `drop_<fruit>`, open, go back to `park`.
+- The gripper points down: `gripper_rpy = (0, 1.57, 0)`.
+- `settle_time` must stay larger than `stable_time`, otherwise the robot can go back to a fruit it
+  has already picked.
+- `fruit`: one of the names in the `fruits` parameter (`apple`, `orange`); each needs a taught
+  `drop_<fruit>` position.
