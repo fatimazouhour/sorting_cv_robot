@@ -1,0 +1,5 @@
+# Python libraries for the ROS 2 package 
+ultralytics
+roslibpy    
+numpy
+opencv-contrib-python 
