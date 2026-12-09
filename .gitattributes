@@ -1,2 +1,3 @@
 esp32/CameraWebServer/camera_index.h linguist-generated
 esp32/CameraWebServer/app_httpd.cpp linguist-vendored
+esp32/** linguist-vendored
