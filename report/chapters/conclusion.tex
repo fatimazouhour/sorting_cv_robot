@@ -1,4 +1,20 @@
-\begin{todobox}[Conclusion]
-  Summarise what was delivered against the objectives, the main technical result, the main project management
-  lesson, and one or two directions for future work.
-\end{todobox}
+The project delivered a prototype made of an ESP32 camera on a 3D-printed stand, a Niryo Ned1 arm and a sorting area; a
+recognition program; this report; and a live demonstration to be given on 15 December. The camera, the detection of
+the ArUco markers and the recognition of apples and oranges were tested, and the complete sorting cycle was run on
+the robot. Whether the objectives R1 to R4 are met (\cref{tab:objectives}) cannot be said, because no series of
+counted trials was made.
+
+Technically, the main result is a chain that goes from the image of a low-cost camera to a pick-and-place movement of
+the robot, without training a model: a pre-trained YOLO11s model finds the fruits, a homography computed from four
+ArUco markers turns their position in the image into robot coordinates, and a fruit is picked only after it has
+been checked to be inside the zone, still and isolated. Splitting the system into ROS~2 nodes allowed each part to be tested separately.
+
+On the management side, the main lesson is that the plan, the risk register and the record of the time spent have to
+be kept from the start of the project, and not rebuilt at its end, to be able to steer the work and to compare the
+results with the objectives (\cref{ch:lessons}).
+
+Two directions follow for future work. First, measure the success rate of recognition, grasping, placement and of the
+complete cycle over a series of counted trials, and enable the correction for the height of the fruit. Second,
+make the set-up less sensitive to a displacement of the camera or the robot, and extend the system to other objects: the
+detector, the validation and the sorting sequence take the list of fruits as a parameter, so a new type needs a
+model that detects it and a taught drop position.

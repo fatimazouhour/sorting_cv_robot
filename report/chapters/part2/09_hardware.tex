@@ -3,10 +3,9 @@
 
 \section{Robotic arm}
 
-The robot is a Niryo Ned1, a manipulator arm with six joints~\cite{niryo_ned}, fitted with a gripper. The computer
+The robot is a Niryo Ned1, a manipulator arm with six joints~\cite{niryo_ned}, fitted with a gripper (tool~13, ``Gripper~3'' in the
+tool list of Niryo). The arm has a reach of 440\,mm, a payload of 300\,g and a repeatability of 0.5\,mm. The computer
 controls it over Wi-Fi, through the network of the robot.
-
-\todo{gripper model, reach and payload of the arm}
 
 \section{Camera and stand}
 
@@ -39,19 +38,18 @@ angle can be adjusted by hand.
 \end{figure}
 
 The firmware of the camera is adapted from the \texttt{CameraWebServer} example for the ESP32. It connects the camera
-to the Wi-Fi network of the robot, with a fixed address, and starts the video stream at $320\times240$ pixels. The
-calibration was made at $640\times480$ pixels: this resolution has to be selected on the web page of the camera, and
-again after each restart.
+to the Wi-Fi network of the robot, with a fixed address, and starts the video stream at $640\times480$ pixels, the
+resolution at which the calibration is made.
 
 \todo{lighting}
 
 \section{Workspace}
 
-The work area is delimited by four ArUco markers (IDs 1, 4, 5 and 6, dictionary \texttt{DICT\_4X4\_50}), which form
-a rectangle of about $23\times36$\,cm in front of the robot (\cref{fig:workspace}). They are used to calibrate the
-camera and to limit the zone where fruits are picked. The positions of the two boxes are taught with the arm.
-
-\todo{where the apple box and the orange box are placed}
+The work area is delimited by four ArUco markers (IDs 1, 4, 5 and 6, dictionary \texttt{DICT\_4X4\_50}), whose
+bounding rectangle measures about $34\times48$\,cm in front of the robot (\cref{fig:workspace}). They are used to
+calibrate the camera and to limit the zone where fruits are picked. The positions of the two boxes are taught with
+the arm: the apple box is on the left of the robot (taught drop position $x=0.288$\,m, $y=0.336$\,m) and the orange
+box on its right ($x=0.022$\,m, $y=-0.397$\,m), both outside the pick zone (\cref{tab:taught}).
 
 \begin{figure}[ht]
 \centering
@@ -59,20 +57,23 @@ camera and to limit the zone where fruits are picked. The positions of the two b
   mk/.style={fill=black,text=white,minimum size=0.55cm,inner sep=0pt,font=\sffamily\scriptsize\bfseries},
   ax/.style={-{Stealth[length=2mm]},draw=midgray,thick}]
   % horizontal = -y of the robot frame (its left is on the left), vertical = x; metres
-  \fill[accent!10] (-0.146,0.155) rectangle (0.178,0.343);
-  \draw[accent,dashed,thick] (-0.146,0.155) rectangle (0.178,0.343);
-  \node[text=primary] at (0.016,0.28) {Pick zone};
-  \node[mk] at (0.191,0.135) {4};
-  \node[mk] at (0.198,0.363) {1};
-  \node[mk] at (-0.166,0.362) {5};
-  \node[mk] at (-0.163,0.138) {6};
+  \fill[accent!10] (-0.057,0.154) rectangle (0.385,0.457);
+  \draw[accent,dashed,thick] (-0.057,0.154) rectangle (0.385,0.457);
+  \node[text=primary] at (0.164,0.40) {Pick zone};
+  \node[mk] at (0.405,0.134) {4};
+  \node[mk] at (-0.077,0.412) {1};
+  \node[mk] at (0.377,0.302) {5};
+  \node[mk] at (0.066,0.477) {6};
+  \node[draw=primary,fill=primary!15,text=black,minimum size=0.6cm,inner sep=1pt,align=center] at (-0.336,0.288) {Apple\\box};
+  \node[draw=primary,fill=primary!15,text=black,minimum size=0.6cm,inner sep=1pt,align=center] at (0.397,0.022) {Orange\\box};
   \node[circle,fill=primary,text=white,minimum size=1.1cm,inner sep=1pt,align=center] (base) at (0,0) {Robot};
   \draw[ax] (base.north) -- (0,0.095) node[right] {$x$ (front)};
   \draw[ax] (base.west) -- (-0.095,0) node[above] {$y$ (left)};
-  \draw[flagred,thick] (-0.007,0.2) -- (0.007,0.2) (0,0.193) -- (0,0.207);
-  \node[anchor=west,text=flagred] at (0.01,0.2) {park position (above the table)};
+  \draw[flagred,thick] (0.100,0.263) -- (0.114,0.263) (0.107,0.256) -- (0.107,0.270);
+  \node[anchor=west,text=flagred] at (0.12,0.263) {park position (above the table)};
 \end{tikzpicture}
-\caption{Top view of the work area, drawn to scale from the marker positions and the parameters of the code. Black
-squares: ArUco markers and their IDs.}
+\caption{Top view of the work area, drawn to scale from the marker positions and the taught positions
+(\cref{tab:taught,tab:markers}). Black squares: ArUco markers and their IDs; the boxes are drawn at their taught
+drop positions.}
 \label{fig:workspace}
 \end{figure}

@@ -20,7 +20,7 @@
   \def\xw{8.3}         % x of the "who" column
   \def\xz{10.0}        % x where the timeline starts
   \def\nrows{21}       % number of rows below the header
-  \def\now{12}         % current week (12 = 8 Dec)
+  \def\now{13}         % position of the CURRENT line, in weeks from 15 Sep (13 = 15 Dec)
   \pgfmathsetmacro{\xe}{\xz+14*\wk}        % x where the timeline ends
   \pgfmathsetmacro{\ybot}{-(\nrows+0.5)*\rh}
   \definecolor{rowband}{HTML}{EEF2F8}
@@ -52,7 +52,7 @@
           at (\xz+#4*\wk,-#1*\rh) {};
   }
   % ---- finish-to-start dependencies
-  \tikzset{dep/.style={draw=midgray,line width=0.5pt,-{Stealth[length=1.3mm,width=1.3mm]}}}
+  \tikzset{dep/.style={draw=midgray!80,line width=0.4pt,rounded corners=1pt,-{Stealth[length=1.3mm,width=1.3mm]}}}
   \newcommand{\gdep}[4]{%
     \draw[dep] (\xz+#2*\wk,-#1*\rh) -- (\xz+#4*\wk,-#1*\rh) -- (\xz+#4*\wk,-#3*\rh)
                -- (\xz+#4*\wk+0.12*\wk,-#3*\rh);
@@ -122,8 +122,9 @@
   \node[font=\sffamily\scriptsize\bfseries,text=flagred] at (\xz+6.5*\wk,0) {27 Oct};
 
   % ---- current week
-  \draw[flagred,line width=0.9pt] (\xz+\now*\wk+0.5*\wk,0.4) -- (\xz+\now*\wk+0.5*\wk,\ybot);
-  \node[font=\sffamily\tiny\bfseries,text=flagred] at (\xz+\now*\wk+0.5*\wk,0.6) {CURRENT};
+  \draw[flagred,dashed,line width=0.9pt] (\xz+\now*\wk,0.45) -- (\xz+\now*\wk,\ybot);
+  \node[font=\sffamily\tiny\bfseries,text=flagred,fill=white,inner sep=1pt,anchor=south]
+        at (\xz+\now*\wk,0.45) {CURRENT};
 
   % ---- legend
   \begin{scope}[shift={(0,\ybot-0.45)}]
@@ -139,5 +140,7 @@
     \node[anchor=west] at (14.4,0.02) {Dependency};
     \fill[riskHigh!45] (17.0,-0.08) rectangle (17.4,0.12);
     \node[anchor=west] at (17.5,0.02) {Holiday (27 Oct)};
+    \draw[flagred,dashed,line width=0.9pt] (20.4,-0.1) -- (20.4,0.14);
+    \node[anchor=west] at (20.5,0.02) {Current date};
   \end{scope}
 \end{tikzpicture}

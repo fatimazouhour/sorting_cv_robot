@@ -1,7 +1,59 @@
-% PLACEHOLDER: the original content of this file was not found.
 \chapter{Lessons Learned}
 \label{ch:lessons}
 
-\begin{todobox}[Lessons Learned]
-  Content to be written.
-\end{todobox}
+This chapter gathers what the team learned from the project, from what happened as recorded in the previous chapters
+and in the results. It is written for the members and for the people who will continue the work.
+
+\section{What worked}
+
+\begin{itemize}
+  \item \textbf{Testing the parts one by one before integrating them} (\cref{ch:quality}). The connection to the robot,
+        the camera with the detection model and the movements of the robot were checked separately, so most problems
+        were found on a small part of the system and not in the complete chain.
+  \item \textbf{Splitting the software into ROS~2 nodes} (\cref{ch:control}). The parts exchange data through topics,
+        so the vision nodes can be run and checked without the robot, and a part can be replaced without changing the others.
+  \item \textbf{Changing the camera settings step by step.} The image quality and latency problems (RK5 and RK6) were
+        solved by changing one setting, comparing quality and latency and keeping the best balance.
+  \item \textbf{Teaching the positions with the arm.} After the robot calibration was lost (RK7), recording the marker and
+        box positions in learning mode gave a quick way to set the system up again.
+\end{itemize}
+
+\section{What was difficult}
+
+\begin{itemize}
+  \item \textbf{Connections between the equipment.} The robot could not be reached through Niryo Studio (RK3) and the camera
+        could not be linked to the robot directly (RK4). Both showed up when the equipment was first used and each needed a workaround.
+  \item \textbf{Little time left for integration and tests} (RK1). Integration continued until the last day of work, so
+        there was no time for a series of counted trials, and the 80\,\% targets could not be confirmed.
+  \item \textbf{Following the plan.} The hours in \cref{tab:wbs} are estimates and the time spent was not recorded; there is no
+        separate initial plan. Delays and earned value could therefore not be measured (\cref{ch:steering}).
+\end{itemize}
+
+\section{What the team would do differently}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Lessons and what to do next time.}
+\label{tab:lessons}
+\rowcolors{2}{softgray}{white}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X}
+  \toprule
+  \hd{What happened} & \hd{What to do next time} \\
+  \midrule
+  The risk register and the Gantt chart were compiled towards the end of the project
+    & Write the risk register and the baseline plan at the start, and update them at every session. \\
+  The time spent was not recorded
+    & Keep a simple log of the hours per task, to compare with the estimates. \\
+  The three members shared the role of project manager, and only the responsible persons of each work package are recorded
+    & Name one person who is accountable for each work package, and one owner for each risk. \\
+  The links between robot, camera and computer each needed a workaround (RK3, RK4)
+    & Check the links between robot, camera and computer in the first sessions, before the software depends on them. \\
+  Integration started with little time left
+    & Start integrating a first, simple version early, and keep time for counted trials. \\
+  The calibration is lost when the camera or the robot moves
+    & Fix the camera and the robot on a common base, or make the calibration quick and part of the start-up procedure. \\
+  The ROS software and the camera stand each had a single responsible member (\cref{tab:raci})
+    & Keep the repository documentation up to date as the code changes, since members leave at the end of the semester (RK2). \\
+  \bottomrule
+\end{tabularx}
+\end{table}

@@ -1,4 +1,14 @@
-% PLACEHOLDER: the original content of this file was not found.
-\begin{todobox}[Abstract]
-  Content to be written.
-\end{todobox}
+This report describes a student project in which a Niryo Ned1 robotic arm sorts apples and oranges from the images of
+a camera. An ESP32 camera, held by a 3D-printed stand, streams the work area over Wi-Fi to a computer. There,
+ROS~2 nodes detect the fruits with a YOLO11s model pre-trained on COCO and used without fine-tuning. Four ArUco
+markers, whose positions in the robot frame are recorded by guiding the arm, give a homography that converts the
+position of each fruit in the image into robot coordinates. A fruit is sent to the robot only when it is inside the
+marked zone, still, and far enough from the other fruits. The robot then picks the fruit nearest to its base, drops it
+in the box of its type and returns to its park position.
+
+The camera, the marker detection and the recognition of the two fruits were tested, and the complete cycle was run on
+the robot with ROS~2. No series of counted trials was made, so the success rates above 80\,\% set as objectives are
+not confirmed. The report also describes how the project was framed, organised, planned and steered, and the lessons
+the team drew from it.
+
+\medskip\noindent\textbf{Keywords:} robotic sorting, computer vision, YOLO, ArUco markers, ROS~2, Niryo Ned.

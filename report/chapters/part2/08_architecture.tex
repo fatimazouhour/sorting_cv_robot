@@ -37,6 +37,35 @@ processing chain; the names in the figure are the ROS 2 nodes and topics.
 \label{fig:architecture}
 \end{figure}
 
+All the exchanges go through the Wi-Fi hotspot built into the Niryo Ned1 (\cref{fig:network}). The camera sends its
+video to the computer, and the computer sends back the order (position $x$, $y$ and box) to the robot through the same
+network. The computer is therefore the only element that talks to both devices.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\sffamily\small,
+  blk/.style={rounded corners=3pt,minimum height=1.3cm,align=center,fill=primary,text=white,inner sep=5pt},
+  net/.style={blk,fill=white,draw=accent,thick,text=black},
+  lap/.style={blk,fill=accent!15,draw=accent,text=black},
+  lab/.style={font=\ttfamily\scriptsize,text=midgray},
+  video/.style={-{Stealth[length=2.2mm]},thick,draw=warn!90!black},
+  order/.style={-{Stealth[length=2.2mm]},thick,draw=primary}]
+  \node[net,minimum width=5.2cm] (hot) {Wi-Fi hotspot\\built into the Niryo Ned1};
+  \node[blk,minimum width=4.2cm] (cam) at (-5.6,-3.4) {ESP32 camera\\on the 3D-printed stand\\640$\times$480 video};
+  \node[blk,minimum width=4.2cm] (rob) at (5.6,-3.4) {Niryo Ned1\\the arm moves on each order};
+  \node[lap,minimum width=7.6cm] (lap) at (0,-5.2) {Computer, ROS 2 Jazzy\\[1pt]
+        \texttt{\scriptsize image\_publisher} $\rightarrow$ \texttt{\scriptsize detector}
+        $\rightarrow$ \texttt{\scriptsize object\_locator} $\rightarrow$ \texttt{\scriptsize pick\_place}};
+  \draw[video] (cam.north) |- node[lab,above,pos=0.75] {video} (hot.west);
+  \draw[video] ($(hot.south)+(-0.9,0)$) -- node[lab,left] {video} ($(lap.north)+(-0.9,0)$);
+  \draw[order] ($(lap.north)+(0.9,0)$) -- node[lab,right] {order: $x$, $y$, box} ($(hot.south)+(0.9,0)$);
+  \draw[order] (hot.east) -| node[lab,above,pos=0.25] {order: $x$, $y$, box} (rob.north);
+\end{tikzpicture}
+\caption{Communication between the parts: the camera, the computer and the robot all use the robot's Wi-Fi network
+(orange: video; blue: orders).}
+\label{fig:network}
+\end{figure}
+
 \section{Design choices}
 
 \Cref{tab:decisions} summarises the main technical decisions.

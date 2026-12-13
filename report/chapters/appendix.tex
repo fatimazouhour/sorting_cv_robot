@@ -1,7 +1,159 @@
-% PLACEHOLDER: the original content of this file was not found.
 \chapter{Appendix}
 \label{ch:appendix}
 
-\begin{todobox}[Appendix]
-  Content to be written.
-\end{todobox}
+\section{Repository structure}
+
+The code is in \url{https://github.com/fatimazouhour/sorting_cv_robot}. \Cref{tab:repo} lists the main folders.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Folders of the repository.}
+\label{tab:repo}
+\rowcolors{2}{softgray}{white}
+\begin{tabularx}{\textwidth}{>{\ttfamily}p{5.2cm}>{\raggedright\arraybackslash}X}
+  \toprule
+  \hd{Folder} & \hd{Content} \\
+  \midrule
+  ros2/vision\_sorting      & ROS 2 package: nodes, launch file, parameters, calibration files, YOLO model \\
+  ros2/dependencies.repos   & Niryo ROS 2 driver, needed to command the robot \\
+  esp32/CameraWebServer     & Camera firmware (Arduino), adapted from the ESP32 example \\
+  CAD                       & Camera stand: SolidWorks files, STL files for printing, description of the parts \\
+  tools/generate\_aruco.py  & Creates the page with the ArUco markers to print \\
+  documentation             & Topics and data formats between the nodes (\texttt{interface.md}), images \\
+  report                    & This report (\LaTeX) \\
+  legacy/pyniryo            & First version, without ROS 2 (archive, not maintained) \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Parameters}
+
+\Cref{tab:parameters} gives the parameters of the nodes, set in \texttt{params/params.yaml}, with the meaning
+of each one. The positions taught with the arm are in \texttt{params/taught.yaml} and replace the values of the
+parameter file (\cref{tab:taught}).
+
+\begin{table}[!ht]
+\centering\small
+\caption{Parameters of the nodes (\texttt{params.yaml}).}
+\label{tab:parameters}
+\rowcolors{2}{softgray}{white}
+\begin{tabularx}{\textwidth}{>{\ttfamily}p{2.9cm}>{\ttfamily}p{3.3cm}p{2.5cm}>{\raggedright\arraybackslash}X}
+  \toprule
+  \hd{Node} & \hd{Parameter} & \hd{Value} & \hd{Meaning} \\
+  \midrule
+  detector       & model          & \texttt{yolo11s.pt} & YOLO weights, in the \texttt{models} folder \\
+  detector       & fruits         & apple, orange & Classes requested from the model \\
+  detector       & confidence     & 0.3  & Minimum confidence of a detection \\
+  detector       & image\_size    & 640  & Input size of the model, in pixels \\
+  object\_locator & zone\_margin   & 0.02\,m & Margin removed from the rectangle of the markers \\
+  object\_locator & stable\_time   & 1.5\,s  & Time during which a fruit must stay still \\
+  object\_locator & tolerance      & 0.015\,m & Largest movement of a still fruit \\
+  object\_locator & min\_ratio     & 0.8  & Share of the images in which the fruit must be seen \\
+  object\_locator & min\_frames    & 5    & Least number of images analysed \\
+  object\_locator & min\_separation & 0.06\,m & Least distance to the nearest other fruit \\
+  pick\_place    & approach       & 0.08\,m & Height above the fruit before going down \\
+  pick\_place    & settle\_time   & 2.0\,s  & Wait before choosing the next fruit \\
+  pick\_place    & gripper\_rpy   & 0, 1.57, 0 & Orientation of the gripper (pointing down) \\
+  pick\_place    & gripper\_id    & 13   & Tool identifier of the gripper in the Niryo driver \\
+  pick\_place    & gripper\_speed & 500  & Speed of the gripper \\
+  ned\_compat    & robot\_ip      & 10.10.10.10 & Address of the robot \\
+  ned\_compat    & timeout        & 60\,s & Time after which a movement command is given up \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Positions taught with the arm on 8 December 2026, in the robot frame, in metres.}
+\label{tab:taught}
+\rowcolors{2}{softgray}{white}
+\begin{tabularx}{\textwidth}{>{\ttfamily}p{3.4cm}C{1.6cm}C{1.6cm}C{1.6cm}>{\raggedright\arraybackslash}X}
+  \toprule
+  \hd{Name} & \hd{$x$} & \hd{$y$} & \hd{$z$} & \hd{Use} \\
+  \midrule
+  target      & 0.396 & $-0.201$ & 0.273 & Grasp height (only its $z$ is used) \\
+  drop\_apple  & 0.288 & 0.336    & 0.258 & Where an apple is released \\
+  drop\_orange & 0.022 & $-0.397$ & 0.378 & Where an orange is released \\
+  park        & 0.263 & $-0.107$ & 0.539 & Waiting position, away from the camera view \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+The positions of the four ArUco markers, taught in the same way and saved in \texttt{marker.json}, are given in
+\cref{tab:markers}.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Marker positions in the robot frame (\texttt{marker.json}), in metres.}
+\label{tab:markers}
+\rowcolors{2}{softgray}{white}
+\begin{tabular}{C{2.4cm}C{2.4cm}C{2.4cm}}
+  \toprule
+  \hd{Marker ID} & \hd{$x$} & \hd{$y$} \\
+  \midrule
+  1 & 0.412 & 0.077 \\
+  4 & 0.134 & $-0.405$ \\
+  5 & 0.302 & $-0.377$ \\
+  6 & 0.477 & $-0.066$ \\
+  \bottomrule
+\end{tabular}
+\end{table}
+
+\section{Network}
+
+The computer reaches the robot and the camera through the Wi-Fi network of the robot (\cref{tab:network}). The
+address of the camera is fixed in its firmware.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Addresses on the network of the robot.}
+\label{tab:network}
+\rowcolors{2}{softgray}{white}
+\begin{tabularx}{\textwidth}{p{3.6cm}>{\ttfamily}p{3.6cm}>{\raggedright\arraybackslash}X}
+  \toprule
+  \hd{Device} & \hd{Address} & \hd{Use} \\
+  \midrule
+  Niryo Ned1 & 10.10.10.10          & Robot driver (rosbridge, port 9090) \\
+  ESP32 camera & 10.10.10.99        & Video stream on port 81: \texttt{http://10.10.10.99:81/stream} \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Calibrating the table}
+
+The calibration needs the positions of the markers (\texttt{marker.json}) and the camera stream. The marker named
+with its ID is taught by guiding the arm to its centre; the \texttt{table\_calibration} program then computes the
+homography and saves it.
+
+\begin{lstlisting}[language=bash,caption={Teach the markers and calibrate the camera.},label={lst:calibration}]
+# for each marker (ID 1, 4, 5 and 6): guide the arm to its centre, then
+ros2 run vision_sorting teach 1 --ros-args -p file:=<path>/calibration/marker.json
+# with the four markers in view of the camera
+ros2 run vision_sorting table_calibration --cam http://10.10.10.99:81/stream \
+    --markers <path>/calibration/marker.json --out <path>/calibration/calib.json
+# keys in the window: c = compute and save, click = show the position of a point, q = quit
+\end{lstlisting}
+
+The markers are printed with \texttt{tools/generate\_aruco.py}, which creates a page with four markers of 6\,cm
+(dictionary \texttt{DICT\_4X4\_50}); it has to be printed at 100\,\%.
+
+\section{Messages between the nodes}
+
+The topics and the data formats of each step are described in the file \texttt{documentation/\allowbreak interface.md} of the
+repository. \Cref{tab:topics} summarises them.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Topics between the nodes.}
+\label{tab:topics}
+\rowcolors{2}{softgray}{white}
+\begin{tabularx}{\textwidth}{>{\ttfamily}p{2.4cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}X}
+  \toprule
+  \hd{Topic} & \hd{Message type} & \hd{Content} \\
+  \midrule
+  /image\_raw   & \texttt{sensor\_msgs/Image}            & Image of the camera, 640$\times$480, 10 per second \\
+  /detections  & \texttt{vision\_msgs/Detection2DArray} & Box centre and size in pixels, fruit type and score \\
+  /objects     & \texttt{vision\_msgs/Detection3DArray} & Fruits ready to pick: position in metres in the robot frame, type and score \\
+  \bottomrule
+\end{tabularx}
+\end{table}

@@ -53,10 +53,11 @@ continued until 8 December, the last day of work.
 
 \section{Installing and running the system}
 
-The code is organised as follows: \texttt{ros2/vision\_sorting} holds the ROS 2 package; \texttt{main.py},
-\texttt{vision} and \texttt{robot} hold the first version; \texttt{esp32} holds the camera firmware and \texttt{CAD}
-the camera stand. The package needs the ROS 2 driver of Niryo (listed in \texttt{ros2/dependencies.repos}) and the
-Ultralytics library. Before running it, the camera must be set to $640\times480$ and calibrated.
+The code is organised as follows: \texttt{ros2/\allowbreak vision\_sorting} holds the ROS 2 package; \texttt{legacy/\allowbreak pyniryo} holds the first version;
+\texttt{esp32} holds the camera firmware and \texttt{CAD} the camera stand (\cref{ch:appendix} gives the full
+list). The package needs the ROS 2 driver of Niryo (listed in \texttt{ros2/dependencies.repos}) and the
+Python libraries of \texttt{requirements.txt}. Before running it, the table must be calibrated
+(\cref{ch:appendix}).
 
 \begin{lstlisting}[language=bash,caption={Build, teach the positions and run.},label={lst:run}]
 colcon build --packages-select vision_sorting
