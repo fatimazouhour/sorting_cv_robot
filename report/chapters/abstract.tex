@@ -6,9 +6,10 @@ position of each fruit in the image into robot coordinates. A fruit is sent to t
 marked zone, still, and far enough from the other fruits. The robot then picks the fruit nearest to its base, drops it
 in the box of its type and returns to its park position.
 
-The camera, the marker detection and the recognition of the two fruits were tested, and the complete cycle was run on
-the robot with ROS~2. No series of counted trials was made, so the success rates above 80\,\% set as objectives are
-not confirmed. The report also describes how the project was framed, organised, planned and steered, and the lessons
+The camera, the marker detection and the recognition of the two fruits were tested. With ROS~2, all the nodes ran
+together and pick-and-place worked at taught positions, but the complete cycle from the camera did not succeed: in
+the last test the camera image was blurry. No series of counted trials was made, so the success rates above 80\,\%
+set as objectives are not confirmed. The report also describes how the project was framed, organised, planned and steered, and the lessons
 the team drew from it.
 
 \medskip\noindent\textbf{Keywords:} robotic sorting, computer vision, YOLO, ArUco markers, ROS~2, Niryo Ned.
