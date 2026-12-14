@@ -9,17 +9,25 @@ controls it over Wi-Fi, through the network of the robot.
 
 \section{Camera and stand}
 
-The images come from an ESP32 camera, used with an ESP32 board. The team designed and 3D printed a stand that holds
-it about 28 to 30\,cm above the work area, looking down and forward
-(\cref{fig:stand-model,fig:stand-printed,fig:camera-enclosure}). The camera case hangs from a ball joint, so that its
-angle can be adjusted by hand.
+The images come from an ESP32 camera on its ESP32-CAM-MB board. We designed a stand for it in SolidWorks and printed
+it in PLA (\cref{fig:stand-model,fig:stand-printed,fig:camera-enclosure}). It holds the camera about 28 to 30\,cm
+above the work area, looking down and forward. The stand is modular: a base block, square posts of 12\,cm that stack
+into each other (two or three, depending on the height we need), and a head with a face at 45\textdegree. The camera
+sits in a small case, a tray with a sliding lid, and the lid clips onto a ball joint on the head, so the angle of the
+camera can be adjusted by hand. The main dimensions are kept in one shared file of variables, so a size can be changed
+in all the parts at once.
+
+Two parts needed several tries. The ball did not snap into the first version of the lid, so we redesigned the socket
+with four flexible fingers. The small pins meant to hold the ball joint broke at every print, so we dropped them: the
+ball joint is now a tight press fit in the head. The SolidWorks files, the STL files and the printing notes are in the
+\texttt{CAD} folder of the repository.
 
 \begin{figure}[!ht]
 \centering
 \begin{minipage}[b]{0.44\textwidth}
   \centering
-  \includegraphics[height=7.6cm]{figures/camera_mount_prototype_cropped.png}
-  \caption{Prototype of the camera stand (3D model).}
+  \includegraphics[height=7.6cm]{figures/camera_mount_prototype_v1.1.png}
+  \caption{3D model of the camera stand (version 1.1).}
   \label{fig:stand-model}
 \end{minipage}\hfill
 \begin{minipage}[b]{0.52\textwidth}
@@ -44,8 +52,10 @@ resolution at which the calibration is made.
 \section{Workspace}
 
 The work area is a table in front of the robot. Four ArUco markers (IDs 1, 4, 5 and 6, dictionary
-\texttt{DICT\_4X4\_50}) are placed at its four corners (\cref{fig:workspace}). They are used to calibrate the camera
-and to limit the zone where fruits are picked. The two boxes are placed one on each side of the robot, outside the
+\texttt{DICT\_4X4\_50}) mark its corners (\cref{fig:workspace}). They are used to calibrate the camera and to limit the
+zone where fruits are picked. After the first tests showed small offsets whenever the camera or the robot moved, the
+markers were glued on one white sheet, so that the distances between them never change. The sheet is always placed
+with its middle line on the middle line of the robot, and the calibration is redone at the start of every session. The two boxes are placed one on each side of the robot, outside the
 pick zone: the apple box on its left and the orange box on its right. Their positions are taught with the arm
 (\cref{tab:taught}).
 

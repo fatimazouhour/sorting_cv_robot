@@ -3,9 +3,12 @@
 
 \section{Software stack}
 
-The system is built with ROS 2, with nodes written in Python using VS Code. It relies on OpenCV (markers and
-homography), Ultralytics (detection) and the ROS 2 driver of Niryo. \Cref{tab:nodes} lists the nodes; a single launch
-file starts all of them except \texttt{teach}, which is run by hand.
+The system is built with ROS~2 Jazzy on Ubuntu 24.04, run in WSL~2 on a Windows computer. The nodes are written in
+Python (rclpy). They rely on OpenCV (markers and homography), Ultralytics (detection), the ROS~2 driver of Niryo and
+roslibpy (for \texttt{ned\_compat}). \Cref{tab:nodes} lists the nodes. A single launch file starts the camera, the
+vision nodes, the driver of Niryo, \texttt{ned\_compat} and \texttt{pick\_place}; with the argument
+\texttt{robot:=false} it starts only the camera and the vision nodes. \texttt{teach} and \texttt{table\_calibration}
+are run by hand.
 
 \begin{table}[!ht]
 \centering\small
@@ -20,11 +23,51 @@ file starts all of them except \texttt{teach}, which is run by hand.
   detector         & Detects the fruits with YOLO11s \\
   object\_locator  & Converts pixels to robot coordinates and validates the fruits \\
   pick\_place      & Chooses the next fruit and runs the sorting sequence \\
-  ned\_compat      & Forwards the arm movement commands to the Ned1 \\
+    ned\_compat      & Forwards the arm movement commands to the Ned1 (\cref{sec:ros-bridge}) \\
+  Niryo driver     & ROS 2 driver published by Niryo (\texttt{niryo\_ned\_ros2\_driver}): gripper, learning mode, joint states \\
   teach            & Saves the current position of the arm, for the markers and the boxes \\
   \bottomrule
 \end{tabularx}
 \end{table}
+
+\Cref{fig:rosgraph} shows the nodes and topics of the running system, as drawn by \texttt{rqt\_graph}.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/rosgraph.png}
+\caption{Nodes and topics of the running system (\texttt{rqt\_graph}). \texttt{/ros2\_driver\_default} is the driver
+of Niryo.}
+\label{fig:rosgraph}
+\end{figure}
+
+
+\section{Why ROS 2}
+\label{sec:why-ros2}
+
+The first version controlled the robot with PyNiryo. It worked for a first pick, but it was a dead end: Niryo Studio
+never connected (RK3), and only an old release of PyNiryo (1.1.2) works with our robot software (4.1.0). Niryo also
+publishes a ROS~2 driver, so we moved to ROS~2.
+
+Splitting the program into nodes also helped us work: each part can be started and tested alone, the vision runs
+without the robot, and the positions are taught with the arm and saved to a file instead of being written in the
+code. The downside is that we moved late, and the complete cycle with ROS~2 was not finished (\cref{ch:results}).
+
+\section{Communication between ROS 2 and the Ned1}
+\label{sec:ros-bridge}
+
+The Ned1 runs ROS~1 Melodic on Ubuntu 18.04, while our computer runs ROS~2 Jazzy. The two versions cannot talk to
+each other directly, and we could not install ROS~1 on the computer since Melodic only runs on Ubuntu 18.04 and is
+no longer supported. The link is rosbridge, a server already running on the robot (port 9090), which exchanges ROS
+messages as JSON text over Wi-Fi. Two programs on the computer use it: the ROS~2 driver of
+Niryo, for the gripper, the learning mode and the joint positions, and our own node \texttt{ned\_compat}, for the arm
+movements.
+
+The driver is made for the newer Ned2 and Ned3pro, not for the Ned1, and this caused two problems. First, arm
+movements sent through it did not work with our robot, partly because the ROS~2 command has a field
+(\texttt{tcp\_version}) that our robot does not know. We wrote \texttt{ned\_compat} to get around this: it receives
+the movement command in ROS~2, removes the fields the robot does not use, sends it through rosbridge and returns the
+robot's answer. Second, the driver crashed when it tried to bridge every interface of the robot, so we limited it to
+the few we need with a whitelist.
 
 \section{Pick-and-place sequence}
 
@@ -48,24 +91,29 @@ validation rules. In this version the parts exchange data through topics, so the
 separately; the vision nodes can also be started without the robot.
 
 The main difficulties are listed in the risk register (\cref{ch:risks}): no connection through Niryo Studio, no
-direct link between camera and robot, the latency of the camera and the loss of the robot calibration. Integration
-continued until 8 December, the last day of work.
+direct link between camera and robot, the different ROS versions of the robot and the computer, the latency of the
+camera and the loss of the robot calibration. Integration continued until 8 December, the last day of work. At that
+point, every node of the ROS~2 version was built, the positions were taught and pick-and-place worked at taught
+positions, but the complete cycle from the camera did not succeed: in the last test the camera image was blurry
+(RK9).
 
 \section{Installing and running the system}
 
 The code is organised as follows: \texttt{ros2/\allowbreak vision\_sorting} holds the ROS 2 package; \texttt{legacy/\allowbreak pyniryo} holds the first version;
 \texttt{esp32} holds the camera firmware and \texttt{CAD} the camera stand (\cref{ch:appendix} gives the full
 list). The package needs the ROS 2 driver of Niryo (listed in \texttt{ros2/dependencies.repos}) and the
-Python libraries of \texttt{requirements.txt}. Before running it, the table must be calibrated
-(\cref{ch:appendix}).
+Python libraries of \texttt{requirements.txt}. The parameter file expects the repository in
+\texttt{\textasciitilde/ros2\_ws/src/sorting\_cv\_robot}; otherwise the paths \texttt{calib\_file} and
+\texttt{marker\_file} must be changed. Before running it, the table must be calibrated (\cref{ch:appendix}).
 
 \begin{lstlisting}[language=bash,caption={Build, teach the positions and run.},label={lst:run}]
 colcon build --packages-select vision_sorting
 source install/setup.bash
 # with the robot driver running, guide the arm to each point, then save it
-ros2 run vision_sorting teach target      --ros-args -p file:=$HOME/taught.yaml
+ros2 run vision_sorting teach target      --ros-args -p file:=$HOME/taught.yaml  # only its height is used
 ros2 run vision_sorting teach drop_apple  --ros-args -p file:=$HOME/taught.yaml
 ros2 run vision_sorting teach drop_orange --ros-args -p file:=$HOME/taught.yaml
+ros2 run vision_sorting teach park        --ros-args -p file:=$HOME/taught.yaml
 # start the complete system
 ros2 launch vision_sorting sorting.launch.py taught:=$HOME/taught.yaml
 \end{lstlisting}

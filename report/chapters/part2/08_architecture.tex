@@ -7,7 +7,8 @@ The system sorts apples and oranges placed in a work area. An ESP32 camera sends
 where ROS 2 nodes detect the fruits, convert their position in the image into robot coordinates, check that a fruit
 is ready to be picked and command the Niryo Ned1 to drop it in the box of its type. The computer is the link between
 camera and robot, which could not be connected directly (RK4, \cref{ch:risks}). \Cref{fig:architecture} shows this
-processing chain; the names in the figure are the ROS 2 nodes and topics.
+processing chain; the names in the figure are the ROS 2 nodes and topics. The robot itself runs ROS 1, so the
+commands go through a bridge (\cref{sec:ros-bridge}).
 
 \begin{figure}[ht]
 \centering
@@ -33,7 +34,8 @@ processing chain; the names in the figure are the ROS 2 nodes and topics.
   \draw[arr] (tea.east) -| node[top,pos=0.8,right] {markers} (loc.south);
   \draw[arr] (tea.west) -| node[top,pos=0.8,left] {boxes} (pick.south);
 \end{tikzpicture}
-\caption{Architecture of the system (light blue: ROS 2 nodes on the computer).}
+\caption{Architecture of the system (light blue: ROS 2 nodes on the computer). The commands reach the robot through
+the ROS 2 driver of Niryo and \texttt{ned\_compat} (\cref{sec:ros-bridge}).}
 \label{fig:architecture}
 \end{figure}
 
@@ -85,10 +87,12 @@ network. The computer is therefore the only element that talks to both devices.
                    & Camera and robot could not be connected directly. \\
   Camera           & ESP32 camera on a 3D-printed stand
                    & A webcam was used for the first tests only. \\
-  Robot software   & ROS 2
-                   & Replaced a first version written with PyNiryo. \todo{why} \\
+  Robot software   & ROS 2 Jazzy, with the ROS 2 driver of Niryo
+                   & Replaced the first PyNiryo version: Niryo Studio did not connect and only an old PyNiryo worked
+                     with our robot. With ROS 2, each part can be tested on its own (\cref{sec:why-ros2}). \\
   Marker positions & Recorded by guiding the arm in learning mode
-                   & Used instead of finding the positions with the camera. \todo{why} \\
+                   & The arm gives the positions directly in its own frame, more precisely than a ruler, so no
+                     separate camera--robot calibration is needed. \\
   Deposit          & One position per fruit type, taught with the arm and stored in a file
                    & The markers are used only for calibration and to limit the pick zone. \\
   \bottomrule

@@ -19,8 +19,10 @@ validated with the apple and the orange used by the team.
   \midrule
   Camera and markers     & Video stream and detection of the ArUco markers & Planned tests completed \\
   Fruit recognition      & Apple and orange seen by the camera, YOLO11s    & Both recognised, confidence above 0.5 \\
-  First picking test     & Single pick of an apple, PyNiryo version        & Successful \\
-  Complete sorting cycle & From recognition to placement, ROS 2 version    & The robot picked the fruit. The success rate was not measured \\
+  First picking test     & Apple seen by the camera, picked and dropped in its box, PyNiryo version (24 November)
+                         & Successful, each move confirmed by hand \\
+  Pick-and-place         & Taught positions, ROS 2 version                 & Successful \\
+  Complete sorting cycle & From recognition to placement, ROS 2 version    & Not achieved: the camera image was blurry in the last test (RK9) \\
   \bottomrule
 \end{tabularx}
 \end{table}
@@ -34,11 +36,13 @@ confidence above 0.5 is not, however, the share of successful trials defined in 
 The current limitations are:
 
 \begin{itemize}
+  \item the complete cycle has not yet run with the ROS~2 version;
   \item only apples and oranges are sorted;
-  \item the positions are taught by hand, and the calibration must be redone if the camera or the robot moves;
+  \item the positions are taught by hand, and the calibration is redone at the start of every session, since a small
+        movement of the camera or the robot shifts the positions;
   \item the height of the fruit is not compensated in its computed position;
   \item fruits closer than 6\,cm to each other are not picked.
 \end{itemize}
 
-Possible next steps are to measure the success rate of each stage over a series of trials and to enable the height
-correction.
+Possible next steps are to fix the camera image, run the complete cycle with ROS~2, measure the success rate of each
+stage over a series of trials and enable the height correction.
