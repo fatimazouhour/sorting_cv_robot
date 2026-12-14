@@ -7,12 +7,17 @@ The team tested different YOLO models and, by consensus, chose YOLO11s from
 Ultralytics~\cite{ultralytics_yolo11}, downloaded pre-trained on the COCO dataset~\cite{lin2014coco} and used
 without fine-tuning, since COCO includes the apple and orange classes. For the images of the ESP32 camera, it kept
 the smallest model with an acceptable trade-off between detection and latency: the smaller YOLO11n did not detect
-the two fruits satisfactorily.
+the two fruits satisfactorily. The camera sends images of $640\times480$ pixels (\cref{ch:hardware}); with YOLO11s,
+this resolution was the best compromise found between image quality and latency.
 
 Only the apple and orange classes are requested from the model, and the centre of each bounding box gives the
 position of the fruit in the image (Listing~\ref{lst:detect}). The detector keeps the detections with a confidence of
 at least 0.3. In the validation test, the apple and the orange of the team were recognised with a confidence above
 0.5 (\cref{ch:results}).
+
+The value 0.3 is a permissive starting point, close to the Ultralytics default of 0.25: a wrong detection that passes
+it is still filtered by the checks of \cref{sec:validation}. Since the fruits of the team scored above 0.5, raising
+this threshold is planned for the next semester.
 
 \begin{lstlisting}[language=Python,caption={Detection step, from \texttt{fruit\_detector.py}.},label={lst:detect}]
 result = self.model(frame, classes=self.class_ids,  # apple and orange only
@@ -29,6 +34,9 @@ for box in result.boxes:
 The camera stream is published as ROS 2 images, at 10 images per second. The detector only keeps the latest one, so
 that images do not queue up while the model is working.
 
+The detection depends on the quality of the image. In the last test, on 8 December, the image of the camera was
+blurry, and the detections were not reliable enough to send the arm (\cref{ch:results}).
+
 \section{From image to robot coordinates}
 
 A homography $H$, a $3\times3$ perspective transformation, links a pixel $(u,v)$ of the image to a point $(x,y)$ of
@@ -41,25 +49,43 @@ Computing $H$ requires points that are known in both frames. The centres of the 
 
 \begin{enumerate}
   \item \textbf{In the robot frame:} the arm is put in learning mode, in which it can be moved by hand, and guided to
-        each marker. Its position is saved in \texttt{marker.json}, which the \texttt{teach} node can do directly.
-        The camera is not used for this step.
-  \item \textbf{In the image:} OpenCV detects the markers and gives the pixel coordinates of their centres.
+        the centre of each marker. The \texttt{teach} node saves its position in \texttt{marker.json}, under the ID of
+        the marker. The camera is not used for this step.
+  \item \textbf{In the image:} OpenCV detects the markers, reads their IDs and gives the pixel coordinates of their
+        centres. Each marker is paired with its saved position through its ID.
   \item \textbf{Transformation:} $H$ is computed from these four pairs and saved in \texttt{calib.json}.
 \end{enumerate}
 
-The calibration must be redone whenever the camera or the robot is moved. Since $H$ describes the plane of the table,
-while the centre of a fruit is a few centimetres above it, a camera that looks at an angle gives a shifted position.
-The code includes a correction for this height, but it is not applied in the current version.
+In the first tests, small offsets appeared when the camera or the robot was moved after the calibration (RK7). To keep
+the tests coherent, the four markers are glued on one sheet, so that the distances between them never change, and the
+sheet is always placed with its middle line on the middle line of the robot base. The calibration is redone at the
+start of every lab session, and whenever the camera or the robot is moved.
+
+Since $H$ describes the plane of the table, while the centre of a fruit is a few centimetres above it, a camera that
+looks at an angle gives a shifted position. The code includes a correction for this height, but it is not applied in
+the current version.
 
 \section{Validation before picking}
+\label{sec:validation}
 
-The \texttt{object\_locator} node only publishes a fruit if it:
+A fruit is sent to the robot only if it passes five checks. The first two are made by the \texttt{detector} node,
+the other three by the \texttt{object\_locator} node:
 
-\begin{itemize}
-  \item is inside the pick zone, which is the rectangle of the markers reduced by 2\,cm on each side;
-  \item is still: over the last 1.5\,s (at least five images), a fruit of the same type was found within 1.5\,cm of
+\begin{enumerate}
+  \item it is an apple or an orange;
+  \item its detection confidence is at least 0.3;
+  \item it is inside the pick zone, which is the rectangle of the markers reduced by 2\,cm on each side;
+  \item it is still: over the last 1.5\,s (at least five images), a fruit of the same type was found within 1.5\,cm of
         its position in at least 80\,\% of the images;
-  \item is at least 6\,cm away from any other fruit, so that the gripper can reach it.
-\end{itemize}
+  \item it is at least 6\,cm away from any other fruit, so that the gripper can reach it.
+\end{enumerate}
+
+The stillness check comes from a situation the team imagined before testing: an apple that rolls on the table.
+Without this check, the robot would be sent to the first position seen, while the apple keeps moving and may already
+have left the table when the arm arrives.
 
 When several fruits are valid, the one closest to the robot base is picked first.
+
+In the first version, written with PyNiryo, each detection is drawn on the camera image in a colour that shows its
+state: yellow while the fruit is not yet valid, green when it passes the checks, and magenta for the fruit that the
+arm takes next. This display is not yet in the ROS 2 version; adding it is planned for the next semester.
