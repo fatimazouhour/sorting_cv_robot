@@ -44,9 +44,9 @@ No external risk was retained. The risks are listed in \cref{tab:risk-register} 
   RK6 & High latency of the ESP32 camera
       & \emph{Reduce:} tune for the best quality with the lowest latency.
       & Occurred; solved. \\
-  RK7 & Loss of the robot calibration
-      & \emph{Reduce:} with ROS 2, teach the positions by guiding the arm in learning mode.
-      & Occurred; worked around. \\
+  RK7 & Set-up moves and calibration is lost
+      & \emph{Reduce:} glue the markers on one sheet and teach the positions by guiding the arm.
+      & Occurred; recalibrate at each session. \\
   RK8 & Success rate not above 80\,\%
       & \emph{Reduce:} test the system and correct the problems found.
       & Open; see \cref{ch:results}. \\
@@ -57,7 +57,7 @@ No external risk was retained. The risks are listed in \cref{tab:risk-register} 
 \end{tabularx}
 \end{table}
 
-\todo{owner of each risk}
+No individual owner was assigned to the risks; the three members followed them together.
 
 \begin{table}[!ht]
 \centering\small

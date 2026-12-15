@@ -52,7 +52,7 @@ resolution at which the calibration is made.
 \section{Workspace}
 
 The work area is a table in front of the robot. Four ArUco markers (IDs 1, 4, 5 and 6, dictionary
-\texttt{DICT\_4X4\_50}) mark its corners (\cref{fig:workspace}). They are used to calibrate the camera and to limit the
+\texttt{DICT\_4X4\_50}) mark the corners of the pick zone (\cref{fig:workspace}). They are used to calibrate the camera and to limit the
 zone where fruits are picked. After the first tests showed small offsets whenever the camera or the robot moved, the
 markers were glued on one white sheet, so that the distances between them never change. The sheet is always placed
 with its middle line on the middle line of the robot, and the calibration is redone at the start of every session. The two boxes are placed one on each side of the robot, outside the
@@ -68,7 +68,7 @@ pick zone: the apple box on its left and the orange box on its right. Their posi
   % schematic top view, not to scale: the robot is at the bottom, in front of the table
   \fill[accent!10] (0,0) rectangle (7,4.6);
   \draw[accent,dashed,thick] (0,0) rectangle (7,4.6);
-  \node[text=primary,font=\sffamily\small\bfseries] at (3.5,2.9) {Pick zone (table)};
+  \node[text=primary,font=\sffamily\small\bfseries] at (3.5,2.9) {Pick zone (sheet)};
   \node[mk] at (0,0) {1};
   \node[mk] at (7,0) {4};
   \node[mk] at (7,4.6) {5};
@@ -83,7 +83,6 @@ pick zone: the apple box on its left and the orange box on its right. Their posi
   \draw[flagred,thick] (3.1,1.3) -- (3.9,1.3) (3.5,0.9) -- (3.5,1.7);
   \node[anchor=west,text=flagred] at (3.95,1.3) {park position};
 \end{tikzpicture}
-\caption{Schematic top view of the work area (not to scale). Black squares: the ArUco markers at the four corners of
-the table and their IDs. The apple box is on the left of the robot and the orange box on its right.}
+\caption{Schematic top view of the work area (not to scale). Black squares: the ArUco markers at the four corners of the sheet and their IDs. The apple box is on the left of the robot and the orange box on its right.}
 \label{fig:workspace}
 \end{figure}

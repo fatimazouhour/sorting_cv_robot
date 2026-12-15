@@ -100,11 +100,11 @@ positions, but the complete cycle from the camera did not succeed: in the last t
 \section{Installing and running the system}
 
 The code is organised as follows: \texttt{ros2/\allowbreak vision\_sorting} holds the ROS 2 package; \texttt{legacy/\allowbreak pyniryo} holds the first version;
-\texttt{esp32} holds the camera firmware and \texttt{CAD} the camera stand (\cref{ch:appendix} gives the full
+\texttt{esp32} holds the camera firmware and \texttt{CAD} the camera stand (Appendix~\ref{ch:appendix} gives the full
 list). The package needs the ROS 2 driver of Niryo (listed in \texttt{ros2/dependencies.repos}) and the
 Python libraries of \texttt{requirements.txt}. The parameter file expects the repository in
 \texttt{\textasciitilde/ros2\_ws/src/sorting\_cv\_robot}; otherwise the paths \texttt{calib\_file} and
-\texttt{marker\_file} must be changed. Before running it, the table must be calibrated (\cref{ch:appendix}).
+\texttt{marker\_file} must be changed. Before running it, the table must be calibrated (Appendix~\ref{ch:appendix}).
 
 \begin{lstlisting}[language=bash,caption={Build, teach the positions and run.},label={lst:run}]
 colcon build --packages-select vision_sorting

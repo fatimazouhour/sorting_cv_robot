@@ -1,5 +1,5 @@
 The project delivered a prototype made of an ESP32 camera on a 3D-printed stand, a Niryo Ned1 arm and a sorting area; a
-recognition program; this report; and a live demonstration to be given on 15 December. The camera, the detection of
+recognition program; and this report. The camera, the detection of
 the ArUco markers and the recognition of apples and oranges were tested, and pick-and-place worked with ROS~2 at
 taught positions; the complete sorting cycle did not succeed yet, because the camera image was blurry in the last
 test. Whether the objectives R1 to R4 are met (\cref{tab:objectives}) cannot be said, because no series of
@@ -14,8 +14,9 @@ On the management side, the main lesson is that the plan, the risk register and 
 be kept from the start of the project, and not rebuilt at its end, to be able to steer the work and to compare the
 results with the objectives (\cref{ch:lessons}).
 
-Two directions follow for future work. First, measure the success rate of recognition, grasping, placement and of the
+Two directions follow for future work. First, fix the camera image, run the complete cycle with ROS~2, measure the success rate of recognition, grasping, placement and of the
 complete cycle over a series of counted trials, and enable the correction for the height of the fruit. Second,
 make the set-up less sensitive to a displacement of the camera or the robot, and extend the system to other objects: the
 detector, the validation and the sorting sequence take the list of fruits as a parameter, so a new type needs a
-model that detects it and a taught drop position.
+model that detects it and a taught drop position. A conveyor belt used stop-and-go could also bring the fruits to the
+camera, and the detection of ripe or damaged fruit could be studied.

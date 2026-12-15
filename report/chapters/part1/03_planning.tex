@@ -24,7 +24,7 @@
                                       Sorting area};
   \node[leaf,below=0.35cm of b] (b2) {Fruit recognition (YOLO11s)\\[3pt] Robot control (Python, ROS)\\[3pt]
                                       Camera--computer--robot link};
-  \node[leaf,below=0.35cm of c] (c2) {Final report\\[3pt] Live demonstration};
+  \node[leaf,below=0.35cm of c] (c2) {Final report};
   \foreach \n in {a,b,c} \draw[line] (root.south) -- ++(0,-0.4) -| (\n.north);
   \foreach \n/\m in {a/a2,b/b2,c/c2} \draw[line] (\n.south) -- (\m.north);
 \end{tikzpicture}
